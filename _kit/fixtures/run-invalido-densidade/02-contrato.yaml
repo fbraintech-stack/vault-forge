@@ -1,0 +1,571 @@
+schema: "memex-kit/contrato"
+schema_versao: "2.0"
+run_id: "2026-07-26-a1"
+revisao: 2
+gerado_de: "01-entrevista.yaml"
+gerado_de_sha256: "sha256:f55ee38162f11213282de5405b960dddb28697bdbce23d154748cf696be44b1e"
+regras_versao: "kit-regras-v2.0"
+modo: completo
+
+vault:
+  path: "C:/Users/alex/vaults/grupo-aurora"
+  nome: "grupo-aurora"
+  destino_estado: vazio
+
+zonas:
+  schema:
+    path: "00-Sistema/"
+  imutavel:
+    path: "06-Fontes-Raw/"
+    path_canonico: true
+    rotulo: "Fontes originais"
+    enforcement: hook_git
+  inbox:
+    path: "11-Inbox-Demandas/"
+  diario:
+    path: "07-Diario/"
+
+pastas:
+  - path: "00-Sistema/"
+    zona: schema
+    container: false
+    origem: {tipo: obrigatorio, regra: "R-OBR-01"}
+  - path: "00-Sistema/Templates/"
+    zona: schema
+    container: false
+    origem: {tipo: obrigatorio, regra: "R-OBR-02"}
+  - path: "01-Empresas/"
+    zona: wiki
+    container: false
+    confianca: alta
+    origem:
+      tipo: humano
+      regra: "R-PASTA-01"
+      pergunta_id: "P0.6"
+      transcricao_n: 6
+      citacao: "Instituto Aurora, Aurora Centro Integrado e Aurora Livre são as empresas"
+  - path: "02-Pessoas/"
+    zona: wiki
+    container: false
+    confianca: alta
+    origem:
+      tipo: humano
+      regra: "R-PASTA-02"
+      pergunta_id: "P0.6"
+      transcricao_n: 6
+      citacao: "Marina, que é a head, o Bruno e a Clara"
+  - path: "03-Operacoes/"
+    zona: wiki
+    container: true
+    confianca: alta
+    origem:
+      tipo: humano
+      regra: "R-PASTA-03"
+      pergunta_id: "A4"
+      transcricao_n: 13
+      citacao: "automação interna"
+  - path: "03-Operacoes/Processos/"
+    zona: wiki
+    container: false
+    confianca: alta
+    origem:
+      tipo: humano
+      regra: "R-PASTA-03"
+      pergunta_id: "A4b"
+      transcricao_n: 14
+      citacao: "mapeamento de processo"
+  - path: "03-Operacoes/Gargalos/"
+    zona: wiki
+    container: false
+    confianca: alta
+    origem:
+      tipo: humano
+      regra: "R-PASTA-03"
+      pergunta_id: "A4b"
+      transcricao_n: 14
+      citacao: "lista de onde trava"
+  - path: "03-Operacoes/Automacoes/"
+    zona: wiki
+    container: false
+    confianca: alta
+    origem:
+      tipo: humano
+      regra: "R-PASTA-03"
+      pergunta_id: "A4b"
+      transcricao_n: 14
+      citacao: "as automações que eu construo"
+  - path: "04-Marketing-e-Lancamentos/"
+    zona: wiki
+    container: true
+    confianca: alta
+    origem:
+      tipo: humano
+      regra: "R-PASTA-04"
+      pergunta_id: "A4"
+      transcricao_n: 13
+      citacao: "os lançamentos de produto digital"
+  - path: "04-Marketing-e-Lancamentos/Produtos/"
+    zona: wiki
+    container: false
+    confianca: alta
+    origem:
+      tipo: humano
+      regra: "R-PASTA-04"
+      pergunta_id: "A4b"
+      transcricao_n: 15
+      citacao: "a definição do produto"
+  - path: "04-Marketing-e-Lancamentos/Lancamentos/"
+    zona: wiki
+    container: false
+    confianca: alta
+    origem:
+      tipo: humano
+      regra: "R-PASTA-04"
+      pergunta_id: "A4b"
+      transcricao_n: 15
+      citacao: "o plano do lançamento"
+  - path: "04-Marketing-e-Lancamentos/Funis/"
+    zona: wiki
+    container: false
+    confianca: alta
+    origem:
+      tipo: humano
+      regra: "R-PASTA-04"
+      pergunta_id: "A4b"
+      transcricao_n: 15
+      citacao: "o desenho do funil"
+  - path: "05-Conhecimento/"
+    zona: wiki
+    container: false
+    confianca: media
+    origem:
+      tipo: humano
+      regra: "R-PASTA-05"
+      pergunta_id: "P0.4"
+      transcricao_n: 4
+      citacao: "eu preciso reler coisa de IA e automação que eu estudei"
+  - path: "06-Fontes-Raw/"
+    zona: imutavel
+    container: true
+    origem: {tipo: obrigatorio, regra: "R-OBR-04"}
+  - path: "06-Fontes-Raw/Transcricoes/"
+    zona: imutavel
+    container: false
+    confianca: alta
+    origem:
+      tipo: humano
+      regra: "R-RAW-01"
+      pergunta_id: "P0.3"
+      transcricao_n: 3
+      citacao: "call gravada com a Marina"
+  - path: "06-Fontes-Raw/Docs-Cliente/"
+    zona: imutavel
+    container: false
+    confianca: alta
+    origem:
+      tipo: humano
+      regra: "R-RAW-01"
+      pergunta_id: "P0.3"
+      transcricao_n: 3
+      citacao: "ela manda documento e planilha no Drive"
+  - path: "06-Fontes-Raw/Diversos/"
+    zona: imutavel
+    container: false
+    confianca: media
+    origem:
+      tipo: humano
+      regra: "R-RAW-01"
+      pergunta_id: "P0.3"
+      transcricao_n: 3
+      citacao: "de vez em quando um artigo que eu mesmo garimpo"
+  - path: "07-Diario/"
+    zona: diario
+    container: false
+    confianca: alta
+    origem:
+      tipo: humano
+      regra: "R-PASTA-07"
+      pergunta_id: "P0.5"
+      transcricao_n: 5
+      citacao: "Meu dia de trabalho pra eles é segunda, o dia todo"
+  - path: "07-Diario/Resumos/"
+    zona: diario
+    container: false
+    origem: {tipo: derivado, regra: "R-CAD-02", deriva_de: "cadencia.resumo_periodico"}
+  - path: "10-Contrato-e-Metas/"
+    zona: wiki
+    container: false
+    confianca: alta
+    origem:
+      tipo: humano
+      regra: "R-PASTA-10"
+      pergunta_id: "A1"
+      transcricao_n: 10
+      citacao: "mais 5% do que faturar dos produtos digitais que eu ajudar a montar"
+  - path: "11-Inbox-Demandas/"
+    zona: inbox
+    container: false
+    confianca: alta
+    origem:
+      tipo: humano
+      regra: "R-PASTA-11"
+      pergunta_id: "A2"
+      transcricao_n: 11
+      citacao: "A Marina manda demanda que é praticamente ordem"
+  - path: "12-Reunioes/"
+    zona: wiki
+    container: false
+    confianca: alta
+    origem:
+      tipo: humano
+      regra: "R-PASTA-12"
+      pergunta_id: "T2"
+      transcricao_n: 9
+      citacao: "Eu preparo pauta antes e depois preciso do que ficou decidido"
+
+tipos_base_obrigatorio:
+  - {campo: type, tipo: enum}
+  - {campo: status, tipo: enum}
+  - {campo: tags, tipo: lista}
+  - {campo: created, tipo: data}
+  - {campo: updated, tipo: data}
+
+tipos:
+  - id: empresa
+    template: "00-Sistema/Templates/Empresa.md"
+    pasta: "01-Empresas/"
+    status_valores: [ativo, arquivado]
+    frontmatter_obrigatorio:
+      - {campo: setor, tipo: texto}
+      - {campo: papel_no_trabalho, tipo: texto}
+    origem: {tipo: default, regra: "R-TIPO-01", deriva_de: "pastas[01-Empresas/]"}
+  - id: pessoa
+    template: "00-Sistema/Templates/Pessoa.md"
+    pasta: "02-Pessoas/"
+    status_valores: [ativo, arquivado]
+    frontmatter_obrigatorio:
+      - {campo: organizacao, tipo: wikilink}
+      - {campo: papel, tipo: texto}
+      - {campo: canal_de_contato, tipo: texto}
+    origem: {tipo: default, regra: "R-TIPO-02", deriva_de: "pastas[02-Pessoas/]"}
+  - id: processo
+    template: "00-Sistema/Templates/Processo.md"
+    pasta: "03-Operacoes/Processos/"
+    status_valores: [rascunho, mapeado, to-be-desenhado, implantado, arquivado]
+    frontmatter_obrigatorio:
+      - {campo: owner_atual, tipo: wikilink}
+      - {campo: frequencia, tipo: enum, valores: [diaria, semanal, mensal, sob-demanda]}
+      - {campo: cliente_do_processo, tipo: texto}
+    origem: {tipo: default, regra: "R-TIPO-05", deriva_de: "pastas[03-Operacoes/Processos/]"}
+  - id: gargalo
+    template: "00-Sistema/Templates/Gargalo.md"
+    pasta: "03-Operacoes/Gargalos/"
+    status_valores: [identificado, quantificado, resolvido]
+    frontmatter_obrigatorio:
+      - {campo: processo_pai, tipo: wikilink}
+      - {campo: impacto, tipo: texto}
+      - {campo: quantificado, tipo: booleano}
+    origem: {tipo: default, regra: "R-TIPO-06", deriva_de: "pastas[03-Operacoes/Gargalos/]"}
+  - id: automacao
+    template: "00-Sistema/Templates/Automacao.md"
+    pasta: "03-Operacoes/Automacoes/"
+    status_valores: [proposta, em-desenvolvimento, ativa, aposentada]
+    frontmatter_obrigatorio:
+      - {campo: gatilho, tipo: texto}
+      - {campo: ferramenta, tipo: texto}
+      - {campo: processo_pai, tipo: wikilink}
+    origem: {tipo: default, regra: "R-TIPO-07", deriva_de: "pastas[03-Operacoes/Automacoes/]"}
+  - id: produto
+    template: "00-Sistema/Templates/Produto.md"
+    pasta: "04-Marketing-e-Lancamentos/Produtos/"
+    status_valores: [ideia, em-construcao, no-ar, aposentado]
+    frontmatter_obrigatorio:
+      - {campo: publico, tipo: texto}
+      - {campo: preco, tipo: texto}
+      - {campo: estagio, tipo: texto}
+    origem: {tipo: default, regra: "R-TIPO-10", deriva_de: "pastas[04-Marketing-e-Lancamentos/Produtos/]"}
+  - id: lancamento
+    template: "00-Sistema/Templates/Lancamento.md"
+    pasta: "04-Marketing-e-Lancamentos/Lancamentos/"
+    status_valores: [planejado, em-curso, encerrado]
+    frontmatter_obrigatorio:
+      - {campo: produto, tipo: wikilink}
+      - {campo: data_inicio, tipo: data}
+      - {campo: meta, tipo: texto}
+    origem: {tipo: default, regra: "R-TIPO-11", deriva_de: "pastas[04-Marketing-e-Lancamentos/Lancamentos/]"}
+  - id: funil
+    template: "00-Sistema/Templates/Funil.md"
+    pasta: "04-Marketing-e-Lancamentos/Funis/"
+    status_valores: [rascunho, ativo, pausado]
+    frontmatter_obrigatorio:
+      - {campo: produto, tipo: wikilink}
+      - {campo: etapas, tipo: lista}
+      - {campo: metrica_principal, tipo: texto}
+    origem: {tipo: default, regra: "R-TIPO-12", deriva_de: "pastas[04-Marketing-e-Lancamentos/Funis/]"}
+  - id: conceito
+    template: "00-Sistema/Templates/Conceito.md"
+    pasta: "05-Conhecimento/"
+    status_valores: [stub, desenvolvido]
+    frontmatter_obrigatorio:
+      - {campo: definicao_curta, tipo: texto}
+      - {campo: fontes, tipo: lista}
+    origem: {tipo: default, regra: "R-TIPO-15", deriva_de: "pastas[05-Conhecimento/]"}
+  - id: fonte
+    template: "00-Sistema/Templates/Fonte.md"
+    pasta: "06-Fontes-Raw/"
+    status_valores: [nao-ingerida, ingerida]
+    frontmatter_obrigatorio:
+      - {campo: origem, tipo: texto}
+      - {campo: data_da_fonte, tipo: data}
+      - {campo: formato, tipo: enum, valores: [transcricao, documento, artigo, audio, imagem, outro]}
+      - {campo: ingerida_em, tipo: data}
+    origem: {tipo: obrigatorio, regra: "R-TIPO-03"}
+  - id: daily
+    template: "00-Sistema/Templates/Daily.md"
+    pasta: "07-Diario/"
+    status_valores: [aberto, fechado]
+    frontmatter_obrigatorio:
+      - {campo: data, tipo: data}
+    origem: {tipo: default, regra: "R-TIPO-04", deriva_de: "pastas[07-Diario/]"}
+  - id: resumo-semana
+    template: "00-Sistema/Templates/Resumo-Semana.md"
+    pasta: "07-Diario/Resumos/"
+    status_valores: [gerado, revisado]
+    frontmatter_obrigatorio:
+      - {campo: semana, tipo: texto}
+      - {campo: periodo, tipo: texto}
+    origem: {tipo: default, regra: "R-TIPO-25", deriva_de: "cadencia.resumo_periodico"}
+  - id: meta
+    template: "00-Sistema/Templates/Meta.md"
+    pasta: "10-Contrato-e-Metas/"
+    status_valores: [definida, em-acompanhamento, atingida, revisada]
+    frontmatter_obrigatorio:
+      - {campo: indicador, tipo: texto}
+      - {campo: baseline, tipo: texto}
+      - {campo: alvo, tipo: texto}
+      - {campo: janela, tipo: texto}
+    origem: {tipo: default, regra: "R-TIPO-16", deriva_de: "pastas[10-Contrato-e-Metas/]"}
+  - id: demanda
+    template: "00-Sistema/Templates/Demanda.md"
+    pasta: "11-Inbox-Demandas/"
+    status_valores: [nova, triada, aceita, negociada, rejeitada, enfileirada]
+    frontmatter_obrigatorio:
+      - {campo: solicitante, tipo: wikilink}
+      - {campo: peso, tipo: enum, valores: [ordem, negociavel, sugestao]}
+      - {campo: decisao, tipo: enum, valores: [aceitar, negociar, rejeitar, enfileirar, pendente]}
+    origem: {tipo: default, regra: "R-TIPO-14", deriva_de: "pastas[11-Inbox-Demandas/]"}
+  - id: reuniao
+    template: "00-Sistema/Templates/Reuniao.md"
+    pasta: "12-Reunioes/"
+    status_valores: [agendada, realizada, sem-transcricao]
+    frontmatter_obrigatorio:
+      - {campo: data, tipo: data}
+      - {campo: participantes, tipo: lista}
+      - {campo: transcricao_link, tipo: wikilink_ou_vazio}
+    origem: {tipo: default, regra: "R-TIPO-13", deriva_de: "pastas[12-Reunioes/]"}
+
+plugins:
+  - id: "templater-obsidian"
+    origem: {tipo: derivado, regra: "R-PLUG-01", deriva_de: "tipos"}
+    config:
+      folder_templates:
+        - {pasta: "01-Empresas/", template: "00-Sistema/Templates/Empresa.md"}
+        - {pasta: "02-Pessoas/", template: "00-Sistema/Templates/Pessoa.md"}
+        - {pasta: "03-Operacoes/Processos/", template: "00-Sistema/Templates/Processo.md"}
+        - {pasta: "03-Operacoes/Gargalos/", template: "00-Sistema/Templates/Gargalo.md"}
+        - {pasta: "03-Operacoes/Automacoes/", template: "00-Sistema/Templates/Automacao.md"}
+        - {pasta: "04-Marketing-e-Lancamentos/Produtos/", template: "00-Sistema/Templates/Produto.md"}
+        - {pasta: "04-Marketing-e-Lancamentos/Lancamentos/", template: "00-Sistema/Templates/Lancamento.md"}
+        - {pasta: "04-Marketing-e-Lancamentos/Funis/", template: "00-Sistema/Templates/Funil.md"}
+        - {pasta: "05-Conhecimento/", template: "00-Sistema/Templates/Conceito.md"}
+        - {pasta: "07-Diario/", template: "00-Sistema/Templates/Daily.md"}
+        - {pasta: "07-Diario/Resumos/", template: "00-Sistema/Templates/Resumo-Semana.md"}
+        - {pasta: "10-Contrato-e-Metas/", template: "00-Sistema/Templates/Meta.md"}
+        - {pasta: "11-Inbox-Demandas/", template: "00-Sistema/Templates/Demanda.md"}
+        - {pasta: "12-Reunioes/", template: "00-Sistema/Templates/Reuniao.md"}
+  - id: "bases"
+    origem: {tipo: derivado, regra: "R-PLUG-02", deriva_de: "tipos"}
+    config:
+      paineis:
+        - nome: "Painel Geral"
+          tipo_alvo: [processo, automacao, lancamento]
+          colunas: [type, status, updated]
+          filtro: "status != arquivado"
+        - nome: "Demandas Abertas"
+          tipo_alvo: [demanda]
+          colunas: [solicitante, peso, decisao, created]
+          filtro: "decisao == pendente"
+        - nome: "Reuniões sem transcrição"
+          tipo_alvo: [reuniao]
+          colunas: [data, participantes, transcricao_link]
+          filtro: "transcricao_link == vazio"
+  - id: "calendar"
+    origem: {tipo: derivado, regra: "R-PLUG-03", deriva_de: "pastas[07-Diario/]"}
+    config:
+      pasta_diario: "07-Diario/"
+      formato_data: "YYYY-MM-DD"
+  - id: "obsidian-git"
+    origem:
+      tipo: humano
+      regra: "R-PLUG-04"
+      pergunta_id: "P0.7"
+      transcricao_n: 7
+      citacao: "quero sim que fique num repositório com histórico"
+    config:
+      auto_commit_min: 15
+      push_automatico: false
+      mensagem_padrao: "vault: auto-commit"
+
+operacoes:
+  - comando: "*ingest"
+    fluxo: [ler_fonte, conversar, registrar_fonte, tocar_paginas_wiki, atualizar_index, apender_log]
+    escreve_em: [wiki, diario, schema]
+    proibido_em: [imutavel]
+    vetos: ["VETO-3", "VETO-7", "VETO-12"]
+    origem: {tipo: obrigatorio, regra: "R-OP-01"}
+  - comando: "*query"
+    fluxo: [ler_index, ler_paginas, sintetizar_com_citacoes, arquivar_se_valioso, apender_log]
+    escreve_em: [wiki]
+    proibido_em: [imutavel]
+    vetos: ["VETO-7", "VETO-12"]
+    origem: {tipo: obrigatorio, regra: "R-OP-02"}
+  - comando: "*lint"
+    fluxo: [varrer_contradicoes, varrer_orfas, varrer_frontmatter, varrer_stale, emitir_issue_no_log]
+    escreve_em: [wiki]
+    proibido_em: [imutavel]
+    vetos: ["VETO-12"]
+    origem: {tipo: obrigatorio, regra: "R-OP-03"}
+  - comando: "*new"
+    fluxo: [validar_tipo_em_types, aplicar_template, atualizar_index]
+    escreve_em: [wiki, diario, inbox]
+    proibido_em: [imutavel]
+    vetos: ["VETO-4", "VETO-12"]
+    origem: {tipo: derivado, regra: "R-OP-04", deriva_de: "tipos"}
+  - comando: "capture_passiva"
+    fluxo: [detectar_fato, apender_inbox_rapido_do_daily]
+    escreve_em: [diario]
+    proibido_em: [imutavel, wiki]
+    vetos: ["VETO-3"]
+    origem:
+      tipo: humano
+      regra: "R-OP-05"
+      pergunta_id: "A5"
+      transcricao_n: 16
+      citacao: "Fica no WhatsApp, quando fica"
+  - comando: "*salva"
+    fluxo: [classificar_tipo, identificar_alvo, aplicar_template, atualizar_index, apender_log, confirmar_em_uma_frase]
+    escreve_em: [wiki, diario]
+    proibido_em: [imutavel]
+    vetos: ["VETO-4", "VETO-7", "VETO-12"]
+    origem: {tipo: derivado, regra: "R-OP-06", deriva_de: "operacoes[capture_passiva]"}
+  - comando: "*processa-inbox"
+    fluxo: [ler_inbox_do_daily, classificar_item_a_item, apresentar_plano, executar, marcar_processado, apender_log]
+    escreve_em: [wiki, diario]
+    proibido_em: [imutavel]
+    vetos: ["VETO-7", "VETO-12"]
+    origem: {tipo: derivado, regra: "R-OP-07", deriva_de: "operacoes[capture_passiva]"}
+  - comando: "*triar"
+    fluxo: [classificar_peso, decidir_aceitar_negociar_rejeitar_enfileirar, registrar_decisao, apender_log]
+    escreve_em: [inbox]
+    proibido_em: [imutavel]
+    vetos: ["VETO-12"]
+    origem: {tipo: derivado, regra: "R-OP-08", deriva_de: "pastas[11-Inbox-Demandas/]"}
+  - comando: "*resumo-semana"
+    fluxo: [ler_log_da_semana, gerar_resumo, gravar_em_resumos]
+    escreve_em: [diario]
+    proibido_em: [imutavel]
+    vetos: []
+    origem: {tipo: derivado, regra: "R-OP-09", deriva_de: "cadencia.resumo_periodico"}
+
+cadencia:
+  daily_notes: true
+  weekly_notes: false
+  resumo_periodico: semanal
+  dia_do_resumo: "domingo"
+  gatilho: "véspera do dia de trabalho (segunda-feira)"
+  origem:
+    tipo: humano
+    regra: "R-CAD-01"
+    pergunta_id: "P0.5"
+    transcricao_n: 5
+    citacao: "Meu dia de trabalho pra eles é segunda, o dia todo"
+
+git:
+  ativo: true
+  provedor: github
+  repositorio: privado
+  remoto_url: null
+  quando_publicar: "após o primeiro *ingest bem-sucedido"
+  hook_imutabilidade_raw: true
+  hook_alvo: "06-Fontes-Raw/"
+  auto_commit_min: 15
+  push: manual
+  gitignore: [".obsidian/workspace.json", ".trash/"]
+  origem:
+    tipo: humano
+    regra: "R-GIT-01"
+    pergunta_id: "P0.7"
+    transcricao_n: 7
+    citacao: "quero sim que fique num repositório com histórico"
+
+seed:
+  agents_md: true
+  index_md: true
+  log_md: true
+  types_yaml: true
+  paginas:
+    - path: "01-Empresas/Instituto Aurora.md"
+      tipo: empresa
+      conteudo_origem: citacao
+      citacao: "Instituto Aurora, Aurora Centro Integrado e Aurora Livre são as empresas"
+      transcricao_n: 6
+    - path: "02-Pessoas/Marina.md"
+      tipo: pessoa
+      conteudo_origem: citacao
+      citacao: "A Marina manda demanda que é praticamente ordem"
+      transcricao_n: 11
+    - path: "12-Reunioes/2026-07-27 Call de status.md"
+      tipo: reuniao
+      conteudo_origem: vazio
+      citacao: null
+      transcricao_n: null
+
+excluidos:
+  - item: "plugin quickadd"
+    motivo_classe: fora_do_teto
+    motivo_humano: "teto de 4 recursos para quem está começando no Obsidian"
+    apresentar_na_confirmacao: true
+  - item: "plugin kanban"
+    motivo_classe: removido_a_pedido
+    motivo_humano: "você pediu pra tirar: 'tira o kanban, não vou usar board'"
+    ajuste_n: 1
+    apresentar_na_confirmacao: true
+  - item: "pasta Ideias/"
+    motivo_classe: pedido_sem_rotina
+    motivo_humano: "você levantou e depois disse que nunca fez isso — fica pronto pra ligar quando virar rotina"
+    ajuste_n: 2
+    apresentar_na_confirmacao: true
+  - item: "08-Canvas/"
+    motivo_classe: nao_citado
+    motivo_humano: "você não mencionou desenhar mapa ou diagrama"
+    apresentar_na_confirmacao: true
+  - item: "09-Panoramas/"
+    motivo_classe: nao_citado
+    motivo_humano: "melhor criar depois que houver massa de páginas para os painéis mostrarem algo"
+    apresentar_na_confirmacao: true
+  - item: "03-Operacoes/Fluxos/, /Integracoes/, /Agentes-IA/"
+    motivo_classe: nao_citado
+    motivo_humano: "você citou processo, gargalo e automação; essas três não apareceram"
+    apresentar_na_confirmacao: true
+  - item: "06-Fontes-Raw/Artigos/"
+    motivo_classe: nao_citado
+    motivo_humano: "artigo aparece de vez em quando; vai para Diversos até virar rotina"
+    apresentar_na_confirmacao: true
+
+pendencias:
+  - id: PEND-01
+    descricao: "Confirmar se o resumo semanal deve rodar domingo à noite ou segunda de manhã antes da call"
+    bloqueante: false
+    dono: "Alex"
+    resolver_ate: "2026-08-09"
+    afeta: ["cadencia.dia_do_resumo"]

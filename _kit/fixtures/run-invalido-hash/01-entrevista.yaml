@@ -1,0 +1,171 @@
+schema: "memex-kit/entrevista"
+schema_versao: "2.0"
+run_id: "2026-07-26-a1"
+imutavel_desde: "2026-07-26T14:29:40-03:00"
+
+ambiente:
+  origem: F0
+  so: "Windows 11 Pro 10.0.22631"
+  shell: "PowerShell"
+  git_instalado: true
+  obsidian_instalado: true
+  vault_path: "C:/Users/alex/vaults/grupo-aurora"
+  nome_do_vault: "grupo-aurora"
+  destino_estado: vazio
+  confirmado_pelo_humano: true
+
+dono:
+  nome: "Alex"
+  papel: "Desenvolvedor de IA e Automação"
+  contexto_uma_frase: "Consultor PJ, 1 dia por semana, para o Grupo Aurora"
+  nivel_tecnico: iniciante
+  idioma: "pt-BR"
+  modo_interacao: copiloto
+
+arquetipo:
+  primario: A
+  primario_label: "Consultor/PJ — um cliente"
+  confianca: alta
+  secundario: null
+  camadas_secundarias: []
+  definido_na_pergunta: "P0.1"
+
+trindade:
+  fonte:
+    descricao: "Call semanal gravada com a Marina, mais documentos e planilhas no Drive"
+    tipos: [transcricao, documento_cliente]
+    frequencia: semanal
+    confianca: alta
+  decisao:
+    descricao: "O que foi combinado com a Marina e em que pé está cada lançamento"
+    perguntas_recorrentes:
+      - "O que a gente combinou sobre isso?"
+      - "Em que pé está o lançamento?"
+    confianca: alta
+  cadencia:
+    descricao: "Segunda-feira o dia todo, com call de status pela manhã"
+    ancora: "segunda-feira"
+    tipo: semanal
+    confianca: alta
+
+entidades:
+  organizacoes: ["Instituto Aurora", "Aurora Centro Integrado", "Aurora Livre"]
+  pessoas: ["Marina", "Bruno", "Clara"]
+  produtos: ["Órbita"]
+  projetos: []
+  volume_declarado: 7
+
+frentes:
+  - nome: "Automação interna"
+    bloco: OPERACOES
+    entregaveis: ["mapeamento de processo", "onde trava", "automações"]
+  - nome: "Lançamentos de produto digital"
+    bloco: MARKETING
+    entregaveis: ["definição do produto", "plano do lançamento", "desenho do funil"]
+
+dores:
+  - id: D1
+    descricao: "Levou 40 minutos para achar o que tinha sido decidido sobre o funil em abril"
+    tipo: recuperacao
+    prioridade: 1
+
+criterio_de_sucesso:
+  - id: CS1
+    deriva_de: D1
+    enunciado: "Perguntar ao vault 'o que combinamos sobre o funil' devolve resposta com link para a fonte"
+    medida: "tempo até a resposta com citação"
+    alvo: "menos de 2 minutos"
+    horizonte: "14 dias após o scaffold"
+    verificavel_por: "o próprio dono, na primeira segunda-feira depois de 2 semanas"
+
+demandantes:
+  - nome: "Marina"
+    peso: ordem
+  - nome: "Bruno"
+    peso: negociavel
+
+sensibilidade:
+  dado_sensivel: false
+  regra_aplicavel: null
+  sync_nuvem_permitido: true
+  perguntado_em: "P0.7"
+
+preferencias_declaradas:
+  git_desejado: true
+  tarefas_externas: false
+  transcricao_vira_texto: true
+  reuniao_precisa_pauta_e_registro: true
+
+contradicoes: []
+
+lastro:
+  - campo: "arquetipo.primario"
+    tipo: humano
+    pergunta_id: "P0.1"
+    transcricao_n: 1
+    citacao: "É pra um cliente que eu atendo como PJ, o Grupo Aurora"
+  - campo: "dores[0]"
+    tipo: humano
+    pergunta_id: "P0.2"
+    transcricao_n: 2
+    citacao: "levei uns 40 minutos procurando o que a gente tinha decidido em abril"
+  - campo: "trindade.fonte"
+    tipo: humano
+    pergunta_id: "P0.3"
+    transcricao_n: 3
+    citacao: "Toda semana tem call gravada com a Marina, e ela manda documento e planilha no Drive"
+  - campo: "trindade.decisao"
+    tipo: humano
+    pergunta_id: "P0.4"
+    transcricao_n: 4
+    citacao: "o que a gente combinou sobre isso?"
+  - campo: "trindade.cadencia"
+    tipo: humano
+    pergunta_id: "P0.5"
+    transcricao_n: 5
+    citacao: "Meu dia de trabalho pra eles é segunda, o dia todo"
+  - campo: "entidades.organizacoes"
+    tipo: humano
+    pergunta_id: "P0.6"
+    transcricao_n: 6
+    citacao: "Instituto Aurora, Aurora Centro Integrado e Aurora Livre são as empresas"
+  - campo: "entidades.pessoas"
+    tipo: humano
+    pergunta_id: "P0.6"
+    transcricao_n: 6
+    citacao: "Marina, que é a head, o Bruno e a Clara"
+  - campo: "dono.nivel_tecnico"
+    tipo: humano
+    pergunta_id: "P0.7"
+    transcricao_n: 7
+    citacao: "É a primeira vez com Obsidian"
+  - campo: "ambiente.vault_path"
+    tipo: humano
+    pergunta_id: "P0.7"
+    transcricao_n: 7
+    citacao: "O caminho C:/Users/alex/vaults/grupo-aurora está certo"
+  - campo: "preferencias_declaradas.git_desejado"
+    tipo: humano
+    pergunta_id: "P0.7"
+    transcricao_n: 7
+    citacao: "quero sim que fique num repositório com histórico"
+  - campo: "preferencias_declaradas.transcricao_vira_texto"
+    tipo: humano
+    pergunta_id: "T1"
+    transcricao_n: 8
+    citacao: "eu rodo o Whisper e vira texto"
+  - campo: "preferencias_declaradas.reuniao_precisa_pauta_e_registro"
+    tipo: humano
+    pergunta_id: "T2"
+    transcricao_n: 9
+    citacao: "Eu preparo pauta antes e depois preciso do que ficou decidido"
+  - campo: "demandantes"
+    tipo: humano
+    pergunta_id: "A2"
+    transcricao_n: 11
+    citacao: "A Marina manda demanda que é praticamente ordem"
+  - campo: "frentes"
+    tipo: humano
+    pergunta_id: "A4"
+    transcricao_n: 13
+    citacao: "Dá pra dividir em dois: automação interna e os lançamentos de produto digital"

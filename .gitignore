@@ -1,0 +1,48 @@
+# ---------------------------------------------------------------
+# vault-forge — o que NÃO entra no repositório
+# ---------------------------------------------------------------
+
+# Execuções do kit (perfis de entrevista, aprovações, logs de run).
+# Contêm respostas reais de pessoas reais — nunca versionar.
+_kit/runs/
+
+# Dossiês do pipeline que originou este kit: analisam um vault real,
+# com nomes, valores e caminhos locais. Nunca publicar.
+_pesquisa/
+
+# Registro de sessão do autor — documento de trabalho, não produto.
+RETOMAR-*.md
+
+# Estado de máquina do Obsidian (muda a cada movimento de painel).
+# Os data.json de configuração SÃO versionados de propósito — ver obsidian/README.md
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/cache
+.obsidian/plugins/*/main.js
+.obsidian/plugins/*/styles.css
+.obsidian/plugins/obsidian-git/data.json
+conflict-files-obsidian-git.md
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores
+.vscode/
+.idea/
+*.swp
+
+# Dependências e build
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Segredos — nunca, em hipótese alguma
+.env
+.env.*
+*.key
+*.pem
+secrets.json

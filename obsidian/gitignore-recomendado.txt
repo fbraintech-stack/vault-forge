@@ -1,0 +1,156 @@
+# =============================================================================
+# .gitignore recomendado para um vault Obsidian versionado
+# vault-forge — copie para a raiz do vault como `.gitignore`
+# =============================================================================
+#
+# COPIE ANTES DO PRIMEIRO COMMIT. Depois que o workspace.json entra no
+# histórico, tirá-lo exige `git rm --cached`, e o arquivo continua no
+# histórico antigo.
+#
+# PRINCÍPIO: o `.obsidian/` NÃO vai inteiro para o .gitignore, e não vai
+# inteiro para o git. A separação é entre CONFIGURAÇÃO (versione — é o que
+# torna o vault replicável) e ESTADO DE SESSÃO (ignore — muda a cada
+# abertura de aba e polui todo commit).
+#
+# MARCADORES DE PROCEDÊNCIA
+#   [COMUNIDADE] consenso de comunidade, NÃO documentação oficial.
+#                A documentação do Obsidian e a do Obsidian Git não
+#                publicam uma lista de .gitignore recomendada.
+#   [OFICIAL]    deriva de comportamento documentado oficialmente.
+#   [KIT]        decisão deste kit, com a justificativa na linha.
+#
+# =============================================================================
+
+
+# -----------------------------------------------------------------------------
+# 1. ESTADO DE SESSÃO — NÃO VERSIONAR
+# -----------------------------------------------------------------------------
+
+# [COMUNIDADE] Layout de painéis, abas abertas, último arquivo aberto.
+# Muda TODA vez que você move um painel. Num vault com auto-commit a cada
+# 15 minutos, é o arquivo que aparece sozinho em quase todo commit — ruído
+# garantido e fonte nº 1 de conflito entre máquinas.
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+
+
+# -----------------------------------------------------------------------------
+# 2. CACHE E ÍNDICES — NÃO VERSIONAR
+# -----------------------------------------------------------------------------
+
+# [KIT] Caches e índices regeneráveis dos plugins. São grandes, binários ou
+# quase, e reconstruídos sozinhos. Ajuste os caminhos conforme os plugins
+# que você usar — cada um escolhe onde guardar o seu.
+.obsidian/cache
+.obsidian/plugins/*/cache/
+.obsidian/plugins/*/.cache/
+.obsidian/plugins/*/data.json.bak
+
+# [KIT] Índice do Omnisearch, se o plugin persistir em disco.
+.obsidian/plugins/omnisearch/*.db
+
+
+# -----------------------------------------------------------------------------
+# 3. CÓDIGO DOS PLUGINS — NÃO VERSIONAR
+# -----------------------------------------------------------------------------
+
+# [COMUNIDADE] O bundle JavaScript de cada plugin. É código de terceiro,
+# baixado pelo próprio Obsidian, pesa megabytes e produz diffs ilegíveis a
+# cada atualização. O git não é o seu gerenciador de pacotes.
+#
+# CONSEQUÊNCIA ACEITA: ao clonar o vault noutra máquina, os plugins precisam
+# ser reinstalados pela interface. É rápido, e a CONFIG deles — que é o que
+# realmente custa reconstruir — vem versionada.
+.obsidian/plugins/*/main.js
+.obsidian/plugins/*/styles.css
+.obsidian/plugins/*/manifest.json
+
+
+# -----------------------------------------------------------------------------
+# 4. OBSIDIAN GIT — NÃO VERSIONAR
+# -----------------------------------------------------------------------------
+
+# [COMUNIDADE] A config do próprio Obsidian Git contém escolhas específicas
+# de máquina (basePath, gitDir, credenciais, intervalos). Versioná-la faz o
+# plugin sobrescrever a config de um dispositivo com a de outro no pull.
+#
+# NOTA: este kit distribui um obsidian-git/data.json como REFERÊNCIA, para
+# você copiar uma vez. Isso é diferente de versioná-lo no vault vivo.
+.obsidian/plugins/obsidian-git/data.json
+
+# [COMUNIDADE] Arquivo gerado pelo plugin ao detectar conflitos de merge.
+# É relatório transitório, não conteúdo do vault.
+conflict-files-obsidian-git.md
+
+
+# -----------------------------------------------------------------------------
+# 5. SISTEMA OPERACIONAL E EDITOR
+# -----------------------------------------------------------------------------
+
+.DS_Store
+Thumbs.db
+desktop.ini
+.trash/
+.obsidian/trash/
+
+
+# =============================================================================
+# O QUE VERSIONAR DE PROPÓSITO
+# (não escreva as linhas abaixo no .gitignore — elas ficam de fora dele por
+#  ausência. Esta seção é a documentação da decisão.)
+# =============================================================================
+#
+# Estes arquivos SÃO o produto replicável. Perdê-los significa remontar o
+# vault na mão, config por config.
+#
+#   .obsidian/core-plugins.json
+#       [KIT] Quais core plugins estão ligados. Uma linha de diferença aqui
+#       ("bases": false) faz todos os painéis do vault abrirem como texto
+#       cru. É a falha de reprodução mais provável.
+#
+#   .obsidian/community-plugins.json
+#       [KIT] Os ids instalados. É a lista de compras ao clonar o vault.
+#
+#   .obsidian/daily-notes.json
+#   .obsidian/templates.json
+#   .obsidian/graph.json
+#   .obsidian/app.json · appearance.json · hotkeys.json
+#       [KIT] Config do app. Pequenos, estáveis, raramente mudam.
+#
+#   .obsidian/plugins/<id>/data.json   (EXCETO obsidian-git — ver seção 4)
+#       [KIT] A parte que mais custa reconstruir. Os 17 folder templates do
+#       Templater, as choices do QuickAdd, os status customizados do Tasks e
+#       as regras do Linter são horas de configuração manual. São arquivos
+#       JSON pequenos e legíveis, com diff limpo.
+#
+#   .obsidian/types.json
+#       [KIT] Tipos das propriedades do frontmatter. Como o tipo é GLOBAL no
+#       vault por nome de propriedade, este arquivo é parte do schema —
+#       não é cosmético.
+#
+#   .obsidian/snippets/*.css
+#       [KIT] CSS que você escreveu. É seu, versione.
+#
+# =============================================================================
+# NOTA DE HONESTIDADE
+#
+# A lista de exclusão acima é [COMUNIDADE] em seus itens principais. Nem a
+# documentação do Obsidian nem a do Obsidian Git publicam um .gitignore
+# recomendado — o consenso vem de fóruns e da prática. O que É oficial:
+#
+#   [OFICIAL] "Git/GitHub is not a syncing service" — doc do Obsidian Git.
+#             Não use este setup para colaboração ao vivo na mesma nota.
+#
+#   [OFICIAL] "The Git implementation on mobile is very unstable! I would
+#             not recommend using this plugin on mobile." — README do
+#             Obsidian Git. Este .gitignore pressupõe desktop.
+#
+#   [OFICIAL] Um vault dentro de OneDrive/Dropbox/iCloud + Obsidian Git é
+#             risco alto: o serviço de nuvem sincroniza o .git/ no meio de
+#             uma operação e corrompe o repositório. Uma autoridade de
+#             sincronização por vault.
+#
+# ❓ NÃO VERIFICADO: a estratégia oficial de resolução de conflito do
+#    Obsidian Git. A página "Common Issues" está listada no índice da
+#    documentação, mas a URL direta retorna 404.
+# =============================================================================

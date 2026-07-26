@@ -1,0 +1,232 @@
+# ============================================================================
+# schema: memex-kit/contrato
+# schema_versao: "2.0"
+# arquivo alvo: _kit/runs/<run_id>/02-contrato.yaml
+# fase: F2
+# ============================================================================
+#
+# Este arquivo é a ESPECIFICAÇÃO. Os valores à direita dos dois-pontos são
+# TIPOS, não dados.
+#
+# NATUREZA: DERIVAÇÃO. Tudo aqui é decisão do agente, produzida pelas regras
+# `R-*` da §7 do PROTOCOL a partir do testemunho (01-entrevista.yaml).
+#
+# AUTOR DA VERDADE: o agente. Por isso todo componente carrega `origem`, que é
+# o que permite ao humano discordar do VÍNCULO em vez de discordar da pasta.
+#
+# MUTABILIDADE: versionado por `revisao`. Cada rodada do loop de confirmação
+# que altera qualquer coisa incrementa `revisao` e gera nova apresentação.
+#
+# NENHUM CAMPO DERIVÁVEL É GRAVADO AQUI. Contagens (`total_pastas`), vereditos
+# (`dentro_do_teto`) e `trindade.completa` são saída do validador, publicados
+# em validacao-rev<N>.json. Número gravado é número que pode mentir.
+#
+# BLOCO `origem` — obrigatório em TODO componente (pasta, tipo, plugin,
+# operação, cadência, git). Quatro formas legais e só quatro:
+#
+#   origem: {tipo: obrigatorio, regra: "R-OBR-01"}
+#     → camada obrigatória (§7.1). Não aparece na tabela "por que está aí".
+#
+#   origem: {tipo: derivado, regra: "R-TIPO-05", deriva_de: "<caminho no contrato>"}
+#     → nasce de outro componente que já entrou. `deriva_de` tem que resolver
+#       para um componente existente, senão C-P09 BLOQUEIA.
+#
+#   origem: {tipo: humano, regra: "R-PASTA-03", pergunta_id: "A4b",
+#            transcricao_n: 14, citacao: "<trecho literal>"}
+#     → nasce da fala da pessoa. `citacao` tem que ser SUBSTRING EXATA de
+#       transcricao.jsonl[transcricao_n].resposta_literal (C-P09).
+#
+#   origem: {tipo: default, regra: "<R-*>"}
+#     → inferência sem lastro. NÃO ENTRA NA v1: vai para excluidos[] com
+#       motivo_classe: confianca_baixa. Conta para densidade_default (M4).
+#
+# LEGENDA DE OBRIGATORIEDADE
+#   [OBR]  obrigatório sempre — ausência bloqueia
+#   [CND]  obrigatório sob condição declarada no comentário
+#   [OPC]  opcional
+# ============================================================================
+
+schema: string                    # [OBR] literal "memex-kit/contrato"
+schema_versao: string             # [OBR] literal "2.0" — checado por C-P11
+run_id: string                    # [OBR] mesmo run_id do 00-run.yaml
+revisao: integer                  # [OBR] começa em 1; incrementa a cada alteração no loop de confirmação
+gerado_de: string                 # [OBR] literal "01-entrevista.yaml"
+gerado_de_sha256: string          # [OBR] sha256 do testemunho no momento da derivação. Permite re-derivar e detectar drift
+regras_versao: string             # [OBR] versão do conjunto de regras R-* usado, ex.: "kit-regras-v2.0"
+modo: enum                        # [OBR] completo | minimo — resultado das regras M1..M7 (§6.6)
+
+# ----------------------------------------------------------------------------
+# vault — o destino físico
+# ----------------------------------------------------------------------------
+vault:
+  path: string                    # [OBR] absoluto; copiado de ambiente.vault_path já confirmado. C-P12
+  nome: string                    # [OBR] nome da pasta raiz
+  destino_estado: enum            # [OBR] vazio | brownfield | inexistente
+
+# ----------------------------------------------------------------------------
+# zonas — os quatro endereços que o AGENTS.md, o hook e o lint consomem
+# ----------------------------------------------------------------------------
+zonas:
+  schema:
+    path: string                  # [OBR] normalmente "00-Sistema/"
+  imutavel:
+    path: string                  # [OBR] FIXO em "06-Fontes-Raw/" (§7.0). Só varia no caso brownfield declarado
+    path_canonico: boolean        # [OBR] true quando path == "06-Fontes-Raw/". false emite AVISO em C-P13
+    rotulo: string                # [OBR] rótulo LIVRE exibido ao humano, ex.: "Fontes originais", "Papers e artigos"
+    enforcement: enum             # [OBR] hook_git | convencao. Sem git ⇒ obrigatoriamente `convencao` (C-P24),
+                                  #       e o AGENTS.md gerado é PROIBIDO de chamar isso de "veto"
+  inbox:
+    path: string|null             # [CND] presente só se existir pasta de zona inbox
+  diario:
+    path: string|null             # [CND] presente só se existir pasta de zona diario
+
+# ----------------------------------------------------------------------------
+# pastas — a estrutura. Uma entrada por pasta, inclusive containers
+# ----------------------------------------------------------------------------
+pastas:
+  - path: string                  # [OBR] caminho relativo à raiz do vault, com barra final, ex.: "03-Operacoes/Processos/"
+    zona: enum                    # [OBR] schema | imutavel | wiki | inbox | diario. Pasta sem zona reprova em C-P13
+    container: boolean            # [OBR] true = existe só para agrupar subpastas; isenta de C-P04 (não precisa de tipo)
+    confianca: enum               # [CND] alta | media | baixa — obrigatório quando origem.tipo == humano
+    origem: object                # [OBR] uma das quatro formas do cabeçalho
+
+# ----------------------------------------------------------------------------
+# tipos_base_obrigatorio — o frontmatter comum a TODO tipo, declarado uma vez
+# ----------------------------------------------------------------------------
+tipos_base_obrigatorio:
+  - campo: string                 # [OBR] type | status | tags | created | updated
+    tipo: enum                    # [OBR] enum | lista | data | texto | booleano | wikilink | wikilink_ou_vazio
+
+# ----------------------------------------------------------------------------
+# tipos — template é contrato de campos, não nome de arquivo
+# ----------------------------------------------------------------------------
+# INVARIANTES (C-P03 / C-P04 / C-P14):
+#   · todo tipo tem EXATAMENTE UMA pasta, e essa pasta existe em pastas[]
+#   · toda pasta wiki/inbox/diario com container:false tem ≥1 tipo ou ≥1 seed
+#   · só `fonte` e `daily` podem existir sem pasta de wiki dedicada
+#   · nenhum campo do manifesto contém macro de template (VETO-4)
+tipos:
+  - id: string                    # [OBR] slug minúsculo, ex.: "processo", "nota-de-leitura"
+    template: string              # [OBR] caminho do template, ex.: "00-Sistema/Templates/Processo.md"
+    pasta: string                 # [OBR] caminho da pasta única deste tipo; tem que existir em pastas[]
+    status_valores: list          # [OBR] enum literal dos estados. No tipo `conteudo`, são as ETAPAS LITERAIS ditas em C2
+    frontmatter_obrigatorio:      # [OBR] campos ALÉM da base. Pode ser lista vazia
+      - campo: string             # [OBR] nome do campo no frontmatter
+        tipo: enum                # [OBR] texto | data | lista | booleano | enum | wikilink | wikilink_ou_vazio
+        valores: list             # [CND] obrigatório quando tipo == enum
+    origem: object                # [OBR] uma das quatro formas do cabeçalho
+
+# ----------------------------------------------------------------------------
+# plugins — config é objeto tipado, NUNCA prosa (C-P15)
+# ----------------------------------------------------------------------------
+# `config: "4 atalhos"` reprova. Nenhuma fase consegue escrever um data.json a
+# partir de uma frase. Teto: §6.6; iniciante ⇒ máximo 4 (C-P06).
+plugins:
+  - id: string                    # [OBR] id oficial do plugin, ex.: "templater-obsidian", "bases", "calendar"
+    origem: object                # [OBR] uma das quatro formas. Plugin sem gatilho da tabela §7.5 reprova em C-P05
+    config: object                # [OBR] objeto tipado conforme a forma declarada na §7.5 para aquele plugin.
+                                  #       Ex. templater: {folder_templates: [{pasta, template}]}
+                                  #       Ex. bases:     {paineis: [{nome, tipo_alvo[], colunas[], filtro}]}
+                                  #       Ex. git:       {auto_commit_min, push_automatico, mensagem_padrao}
+
+# ----------------------------------------------------------------------------
+# operacoes — cada uma com fluxo, zonas e vetos (C-P16)
+# ----------------------------------------------------------------------------
+# Booleano não basta: a F4 escreve a seção do AGENTS.md a partir daqui. Sem
+# fluxo declarado, ela escreveria de memória — que é exatamente o VETO-7.
+operacoes:
+  - comando: string               # [OBR] ex.: "*ingest", "*query", "capture_passiva"
+    fluxo: list                   # [OBR] passos ordenados, em snake_case, ex.: [ler_fonte, conversar, atualizar_index]
+    escreve_em: list              # [OBR] zonas onde pode escrever, subconjunto de {schema, wiki, inbox, diario}
+    proibido_em: list             # [OBR] zonas onde NÃO pode escrever. Toda operação que escreve inclui `imutavel`
+    vetos: list                   # [OBR] ids de veto aplicáveis, ex.: ["VETO-3", "VETO-7", "VETO-12"]. Pode ser vazia
+    origem: object                # [OBR] uma das quatro formas do cabeçalho
+
+# ----------------------------------------------------------------------------
+# cadencia — quando a pessoa volta ao vault (§7.7)
+# ----------------------------------------------------------------------------
+cadencia:
+  daily_notes: boolean            # [OBR] true exige trindade.cadencia.tipo ∈ {diaria, semanal} (C-P08)
+  weekly_notes: boolean           # [OBR]
+  resumo_periodico: enum          # [OBR] semanal | mensal | nenhum
+  dia_do_resumo: string|null      # [CND] obrigatório se resumo_periodico != nenhum. Nome do dia, minúsculo
+  gatilho: string|null            # [CND] a frase que explica quando roda, ex.: "véspera do dia de trabalho"
+  origem: object                  # [OBR] uma das quatro formas do cabeçalho
+
+# ----------------------------------------------------------------------------
+# git — a camada de histórico e enforcement (§7.8)
+# ----------------------------------------------------------------------------
+git:
+  ativo: boolean                  # [OBR] false ⇒ zonas.imutavel.enforcement TEM que ser `convencao` (C-P24)
+  provedor: enum|null             # [CND] github | gitlab | outro | null
+  repositorio: enum               # [OBR] privado | publico | nenhum.
+                                  #       dado_sensivel == true ⇒ ∈ {privado, nenhum} (C-P07 / VETO-16)
+  remoto_url: string|null         # [OPC] null = criar local agora e definir remoto na F5. NUNCA gravar credencial aqui
+  quando_publicar: string|null    # [OPC] critério declarado, ex.: "após o primeiro *ingest bem-sucedido"
+  hook_imutabilidade_raw: boolean # [OBR] true instala o pre-commit que rejeita modificação sob hook_alvo
+  hook_alvo: string               # [OBR] tem que ser igual a zonas.imutavel.path
+  auto_commit_min: integer|null   # [CND] intervalo do auto-commit em minutos, quando o plugin de git entra
+  push: enum                      # [OBR] manual | automatico. Iniciante ⇒ `manual`
+  gitignore: list                 # [OBR] mínimo [".obsidian/workspace.json", ".trash/"]
+  origem: object                  # [OBR] uma das quatro formas do cabeçalho
+
+# ----------------------------------------------------------------------------
+# seed — as primeiras páginas reais. conteudo_origem `modelo` é PROIBIDO
+# ----------------------------------------------------------------------------
+seed:
+  agents_md: boolean              # [OBR] sempre true (camada obrigatória)
+  index_md: boolean               # [OBR] sempre true
+  log_md: boolean                 # [OBR] sempre true
+  types_yaml: boolean             # [OBR] sempre true
+  paginas:                        # [OBR] lista, pode ser vazia
+    - path: string                # [OBR] caminho do arquivo a criar
+      tipo: string                # [OBR] id de um tipo declarado em tipos[]
+      conteudo_origem: enum       # [OBR] citacao | fonte_raw | vazio.
+                                  #       `modelo` (conteúdo saído da memória do LLM) é PROIBIDO — VETO-7 / C-P17
+      citacao: string|null        # [CND] obrigatório quando conteudo_origem == citacao; substring verificável
+      transcricao_n: integer|null # [CND] obrigatório quando citacao != null
+
+# ----------------------------------------------------------------------------
+# excluidos — TODOS são apresentados na confirmação (C-P23)
+# ----------------------------------------------------------------------------
+# Não existe corte silencioso. O item que a pessoa pediu em voz alta e some sem
+# aviso é quebra de confiança na primeira semana.
+excluidos:
+  - item: string                  # [OBR] o componente cortado, no vocabulário do humano, não no do YAML
+    motivo_classe: enum           # [OBR] pedido_sem_rotina | confianca_baixa | fora_do_teto
+                                  #       | contradicao_repetida | nao_citado | removido_a_pedido
+                                  #
+                                  #       removido_a_pedido: o humano PEDIU para tirar, no loop de
+                                  #       confirmação. O motivo específico PREVALECE sobre o genérico
+                                  #       — item pedido para tirar NUNCA é classificado como
+                                  #       fora_do_teto. O que a pessoa lê na confirmação é a fala
+                                  #       dela, não uma regra de teto que ela não invocou
+    motivo_humano: string         # [OBR] a frase que será LIDA para a pessoa. Sem jargão
+    ajuste_n: integer|null        # [CND] obrigatório quando motivo_classe == removido_a_pedido, ou
+                                  #       quando o corte nasceu do loop: aponta para a linha `n` do
+                                  #       ajustes.jsonl que originou a exclusão
+    apresentar_na_confirmacao: boolean  # [OBR] tem que ser true. false reprova em C-P23
+
+# ----------------------------------------------------------------------------
+# pendencias — o que ficou em aberto e quando fecha
+# ----------------------------------------------------------------------------
+pendencias:
+  - id: string                    # [OBR] PEND-01, PEND-02…
+    descricao: string             # [OBR] o que precisa ser decidido
+    bloqueante: boolean           # [OBR] true BLOQUEIA a F3 (C-P22)
+    dono: string                  # [OBR] quem resolve
+    resolver_ate: string          # [OBR] data YYYY-MM-DD
+    afeta: list                   # [OBR] caminhos no contrato que mudam quando isso for resolvido
+
+# ----------------------------------------------------------------------------
+# O QUE NÃO EXISTE NESTE ARQUIVO — e para onde foi
+# ----------------------------------------------------------------------------
+# total_pastas_primeiro_nivel, teto_arquetipo, dentro_do_teto → validacao-rev<N>.json
+# trindade.completa                                           → validacao-rev<N>.json (§6.7)
+# perguntas_feitas                                            → wc -l transcricao.jsonl
+# duracao_estimada_min                                        → primeiro ts_pergunta … último ts_resposta
+# aprovado_pelo_humano                                        → REMOVIDO do kit. Não existe em
+#                                                               arquivo nenhum. O gate é o hash
+#                                                               em 03-aprovacao.yaml
+# nice_to_have, deixado_de_fora                               → fundidos em excluidos[]
+# templates[]                                                 → fundido em tipos[] (template é campo do tipo)

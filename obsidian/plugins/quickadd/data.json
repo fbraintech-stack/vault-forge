@@ -1,0 +1,79 @@
+{
+  "choices": [
+    {
+      "id": "qa-demanda",
+      "name": "Nova Demanda (Inbox)",
+      "type": "Template",
+      "templatePath": "{{TEMPLATES}}/Demanda.md",
+      "fileNameFormat": { "enabled": true, "format": "{{DATE:YYYY-MM-DD}} - {{VALUE:Titulo da demanda}}" },
+      "folder": { "enabled": true, "folders": ["{{INBOX}}"], "chooseWhenCreatingNote": false, "createInSameFolderAsActiveFile": false, "chooseFromSubfolders": false },
+      "appendLink": false,
+      "openFile": true,
+      "fileExistsMode": "Increment the file name",
+      "setFileExistsBehavior": false
+    },
+    {
+      "id": "qa-reuniao",
+      "name": "Nova Reuniao",
+      "type": "Template",
+      "templatePath": "{{TEMPLATES}}/Reuniao.md",
+      "fileNameFormat": { "enabled": true, "format": "{{DATE:YYYY-MM-DD}} - {{VALUE:Assunto da reuniao}}" },
+      "folder": { "enabled": true, "folders": ["{{REUNIOES}}"], "chooseWhenCreatingNote": false, "createInSameFolderAsActiveFile": false, "chooseFromSubfolders": false },
+      "appendLink": false,
+      "openFile": true,
+      "fileExistsMode": "Increment the file name",
+      "setFileExistsBehavior": false
+    },
+    {
+      "id": "qa-processo",
+      "name": "Novo Processo",
+      "type": "Template",
+      "templatePath": "{{TEMPLATES}}/Processo.md",
+      "fileNameFormat": { "enabled": true, "format": "Processo - {{VALUE:Nome do processo}}" },
+      "folder": { "enabled": true, "folders": ["{{DOMINIO_1}}/Processos"], "chooseWhenCreatingNote": false, "createInSameFolderAsActiveFile": false, "chooseFromSubfolders": false },
+      "appendLink": false,
+      "openFile": true,
+      "fileExistsMode": "Increment the file name",
+      "setFileExistsBehavior": false
+    },
+    {
+      "id": "qa-conceito",
+      "name": "Novo Conceito",
+      "type": "Template",
+      "templatePath": "{{TEMPLATES}}/Conceito.md",
+      "fileNameFormat": { "enabled": true, "format": "{{VALUE:Nome do conceito}}" },
+      "folder": { "enabled": true, "folders": ["{{CONHECIMENTO}}"], "chooseWhenCreatingNote": false, "createInSameFolderAsActiveFile": false, "chooseFromSubfolders": false },
+      "appendLink": false,
+      "openFile": true,
+      "fileExistsMode": "Increment the file name",
+      "setFileExistsBehavior": false
+    }
+  ],
+  "inputPrompt": "single-line",
+  "persistInputPromptDrafts": true,
+  "useSelectionAsCaptureValue": true,
+  "devMode": false,
+  "templateFolderPath": "",
+  "announceUpdates": "major",
+  "version": "2.19.1",
+  "globalVariables": {},
+  "onePageInputEnabled": false,
+  "disableOnlineFeatures": true,
+  "enableRibbonIcon": false,
+  "showCaptureNotification": true,
+  "showInputCancellationNotification": false,
+  "enableTemplatePropertyTypes": false,
+  "migrations": {
+    "migrateToMacroIDFromEmbeddedMacro": true,
+    "useQuickAddTemplateFolder": true,
+    "incrementFileNameSettingMoveToDefaultBehavior": true,
+    "mutualExclusionInsertAfterAndWriteToBottomOfFile": true,
+    "setVersionAfterUpdateModalRelease": true,
+    "addDefaultAIProviders": true,
+    "removeMacroIndirection": true,
+    "migrateFileOpeningSettings": true,
+    "backfillFileOpeningDefaults": true,
+    "setProviderModelDiscoveryMode": true,
+    "migrateProviderApiKeysToSecretStorage": true
+  }
+}

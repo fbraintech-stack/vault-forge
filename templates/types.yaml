@@ -1,0 +1,129 @@
+# types.yaml — schema de tipos do vault
+#
+# Contrato entre os templates e o `vault-lint`. Cada entrada declara:
+#   pasta         → destino padrão da página (usado por vault-captura e vault-tldr)
+#   template      → nome-base do template em 00-Sistema/Templates/
+#                   (existem sempre DUAS variantes: <template>.md e <template>.agent.md)
+#   obrigatorios  → campos que DEVEM existir no frontmatter (lint 5c)
+#   opcionais     → campos reconhecidos, mas não exigidos
+#   status        → vocabulário fechado de `status:` (lint 5d)
+#   descricao     → o que este tipo representa
+#
+# Campos comuns a TODOS os tipos: type, status, tags, created, updated.
+# Datas sempre no formato YYYY-MM-DD. Nunca gravar macro Templater como valor (lint 5e).
+#
+# Ao adicionar, remover ou renomear qualquer coisa aqui, use a skill `vault-schema` —
+# ela valida o efeito colateral nos templates e nos painéis .base.
+
+versao: 1
+idioma: pt-BR
+
+# Campos meta opcionais reconhecidos em qualquer tipo
+meta_globais:
+  - aliases          # nomes alternativos — o lint usa na verificação de cross-references
+  - last_change      # "YYYY-MM-DD — descrição da mudança"
+  - fonte            # wikilink para a fonte que sustenta a página
+  - title            # usado em páginas de sistema (index, log, AGENTS, RETOMAR)
+
+tipos:
+
+  daily:
+    descricao: Nota do dia. Alvo da captura passiva; a seção "📥 Inbox rápido" é obrigatória.
+    pasta: 07-Diario
+    template: Daily
+    obrigatorios: [type, status, tags, created, updated, date]
+    opcionais: [focos, energia, humor]
+    status: [aberto, fechado]
+
+  fonte:
+    descricao: Página de uma fonte bruta. Nasce completa — a camada raw é imutável.
+    pasta: 06-Fontes-Raw
+    template: Fonte
+    obrigatorios: [type, status, tags, created, updated, categoria, formato, data-ingest]
+    opcionais: [autor, url, data-publicacao, paginas-tocadas]
+    status: [pendente, ingerida, arquivada]
+
+  reuniao:
+    descricao: Página curada de reunião. Mutável; o registro literal fica na camada raw.
+    pasta: 12-Reunioes
+    template: Reuniao
+    obrigatorios: [type, status, tags, created, updated, data, participantes]
+    opcionais: [horario, formato, duracao, organizacao, transcricao_link, projeto]
+    status: [agendada, realizada, cancelada, adiada]
+
+  pessoa:
+    descricao: Um stakeholder. Papel, canal preferido, histórico de interações.
+    pasta: 02-Pessoas
+    template: Pessoa
+    obrigatorios: [type, status, tags, created, updated, papel]
+    opcionais: [organizacao-vinculo, canal-preferido, contato, fuso]
+    status: [ativo, inativo, arquivado]
+
+  organizacao:
+    descricao: Entidade organizacional — a âncora do grafo. Quase toda página aponta para uma.
+    pasta: 01-Organizacoes
+    template: Organizacao
+    obrigatorios: [type, status, tags, created, updated, relacao]
+    opcionais: [segmento, porte, site, organizacao-mae]
+    status: [ativo, prospeccao, pausado, encerrado, arquivado]
+
+  projeto:
+    descricao: Trabalho com começo, meio e fim, com dono e prazo.
+    pasta: 04-Entregas/Projetos
+    template: Projeto
+    obrigatorios: [type, status, tags, created, updated, owner, prioridade]
+    opcionais: [organizacao-cliente, prazo, data-inicio, data-fim, orcamento]
+    status: [rascunho, ativo, pausado, concluido, cancelado, arquivado]
+
+  processo:
+    descricao: Jeito repetível de fazer algo. Estrutura as-is / to-be / gap.
+    pasta: 03-Operacoes/Processos
+    template: Processo
+    obrigatorios: [type, status, tags, created, updated, owner-atual, frequencia]
+    opcionais: [organizacao, area, tempo-medio-total, kpi-principal]
+    status: [rascunho, mapeado, em-otimizacao, otimizado, descontinuado]
+
+  conceito:
+    descricao: Conhecimento atemporal e transferível, independente de cliente ou projeto.
+    pasta: 05-Conhecimento
+    template: Conceito
+    obrigatorios: [type, status, tags, created, updated]
+    opcionais: [dominio, conceitos-relacionados, fonte]
+    status: [rascunho, consolidado, revisar, arquivado]
+
+  demanda:
+    descricao: Pedido externo. Porta de entrada única; fluxo unidirecional e append-only.
+    pasta: 11-Inbox-Demandas
+    template: Demanda
+    obrigatorios: [type, status, tags, created, updated, solicitante, frente, prioridade]
+    opcionais: [organizacao, prazo, card-resultante]
+    status: [nova, triada, em-andamento, bloqueada, concluida, rejeitada]
+
+  decisao:
+    descricao: Registro de decisão (ADR) — contexto, alternativas, escolha e consequências.
+    pasta: 05-Conhecimento/Decisoes
+    template: Decisao
+    obrigatorios: [type, status, tags, created, updated, decisores, data-decisao]
+    opcionais: [decisao-substituida-por, decisao-substitui, escopo]
+    status: [proposta, aceita, rejeitada, substituida, revogada]
+
+  resumo-semana:
+    descricao: Agregação semanal gerada a partir do log.md. Normalmente escrita por script.
+    pasta: 07-Diario/Resumos
+    template: Resumo-Semana
+    obrigatorios: [type, status, tags, created, updated, semana-iso, data-inicio, data-fim]
+    opcionais: [total-entradas-log]
+    status: [gerado, revisado]
+
+# Vocabulário de tipos de entrada do log.md (usado pelo vault-lint e pelo resumo semanal).
+# O parser DEVE aceitar hífen: use ([\w-]+), não (\w+).
+log_tipos:
+  - ingest
+  - query
+  - lint
+  - capture
+  - processa-inbox
+  - decision
+  - build
+  - schema
+  - nota

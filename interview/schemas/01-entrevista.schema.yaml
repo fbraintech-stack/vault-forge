@@ -1,0 +1,220 @@
+# ============================================================================
+# schema: memex-kit/entrevista
+# schema_versao: "2.0"
+# arquivo alvo: _kit/runs/<run_id>/01-entrevista.yaml
+# fase: F1
+# ============================================================================
+#
+# Este arquivo é a ESPECIFICAÇÃO. Os valores à direita dos dois-pontos são
+# TIPOS, não dados. O arquivo real do run tem valores no lugar deles.
+#
+# NATUREZA: TESTEMUNHO. Contém SÓ o que o humano disse ou confirmou.
+# Nenhuma decisão de estrutura mora aqui — decisão de estrutura vive no
+# 02-contrato.yaml. Se você está tentado a gravar "pasta X vai existir", é
+# porque abriu o arquivo errado.
+#
+# MUTABILIDADE: imutável a partir do instante em que `cobertura == true`
+# (fórmula em PROTOCOL.pt-BR.md §6.7). Grave `imutavel_desde` nesse momento.
+# Depois disso, qualquer correção abre run novo (§6.8) — não se edita
+# testemunho.
+#
+# AUTOR DA VERDADE: o humano entrevistado.
+#
+# CAMPOS DERIVADOS SÃO PROIBIDOS AQUI. `trindade.completa`, contagens de
+# perguntas, duração e vereditos são saída do validador, publicados em
+# validacao-rev<N>.json. Campo derivado gravado como dado é campo que pode
+# mentir.
+#
+# LEGENDA DE OBRIGATORIEDADE
+#   [OBR]  obrigatório sempre — ausência bloqueia
+#   [CND]  obrigatório sob condição declarada no comentário
+#   [OPC]  opcional
+# ============================================================================
+
+schema: string                    # [OBR] literal "memex-kit/entrevista"
+schema_versao: string             # [OBR] literal "2.0" — checado por C-P11
+run_id: string                    # [OBR] formato YYYY-MM-DD-<letra><tentativa>, ex.: "2026-07-26-a1"
+imutavel_desde: string|null       # [OBR] ISO-8601 do momento em que cobertura virou true; null enquanto entrevista corre
+
+# ----------------------------------------------------------------------------
+# ambiente — herdado da F0 e RECONFIRMADO na P0.7
+# ----------------------------------------------------------------------------
+ambiente:
+  origem: enum                    # [OBR] F0 | humano — de onde veio o bloco
+  so: string                      # [OBR] sistema operacional detectado, ex.: "Windows 11 Pro 10.0.22631"
+  shell: string                   # [OBR] shell padrão, ex.: "PowerShell" — usado para documentar comandos
+  git_instalado: boolean          # [OBR] detectado na F0
+  obsidian_instalado: boolean     # [OBR] detectado na F0
+  vault_path: string              # [OBR] caminho ABSOLUTO do destino; validado por C-P12
+  nome_do_vault: string           # [OBR] nome da pasta raiz do vault
+  destino_estado: enum            # [OBR] vazio | brownfield | inexistente
+  confirmado_pelo_humano: boolean # [OBR] tem que ser true; vem da confirmação de destino da P0.7. false ⇒ C-P12 BLOQUEIA
+
+# ----------------------------------------------------------------------------
+# dono — quem vai usar o vault
+# ----------------------------------------------------------------------------
+dono:
+  nome: string                    # [OBR] como a pessoa quer ser chamada
+  papel: string                   # [OBR] função declarada por ela, na fala dela
+  contexto_uma_frase: string      # [OBR] uma frase que resume para quem o vault trabalha; renderizada na apresentação (§10.2)
+  nivel_tecnico: enum             # [OBR] iniciante | intermediario | avancado — deriva da P0.7; iniciante ⇒ teto de 4 plugins (C-P06)
+  idioma: string                  # [OBR] tag BCP-47, ex.: "pt-BR" — idioma de TODO artefato gerado
+  modo_interacao: enum            # [OPC] copiloto | autopilot — default copiloto.
+                                  #       GOVERNA EXECUÇÃO, NUNCA CONSENTIMENTO.
+                                  #       `autopilot` decide se o agente pergunta antes de escolher
+                                  #       caminho, rodar comando ou derivar contrato. Ele NÃO cobre
+                                  #       o gate de aprovação (§10.0): a aprovação humana é
+                                  #       INDELEGÁVEL em qualquer modo. Agente em autopilot que
+                                  #       chegue ao gate PARA e ESPERA o humano. Silêncio não é
+                                  #       "sim"; ausência de objeção não é aprovação
+
+# ----------------------------------------------------------------------------
+# arquetipo — roteador da Camada 1
+# ----------------------------------------------------------------------------
+arquetipo:
+  primario: enum                  # [OBR] A | B | C | D | E | F | G | H | I. Mudança após início da Camada 1 ⇒ ABORT + run novo (§6.8)
+  primario_label: string          # [OBR] rótulo legível, ex.: "Consultor/PJ — um cliente"
+  confianca: enum                 # [OBR] alta | media | baixa — entra no critério de parada S2
+  secundario: enum|null           # [OPC] segunda letra, quando houve desempate na P0.1
+  camadas_secundarias: list       # [OBR] lista EXPLÍCITA de camadas nomeadas herdadas do secundário. Vazia se secundario == null.
+                                  #       PROIBIDO escrever "camadas opcionais" genéricas — só nomes de camada.
+  definido_na_pergunta: string    # [OBR] id da pergunta que definiu, normalmente "P0.1"
+
+# ----------------------------------------------------------------------------
+# trindade — fonte, decisão, cadência (§2.2)
+# ----------------------------------------------------------------------------
+# `completa` NÃO é gravado aqui. É calculado pelo validador (§6.7).
+trindade:
+  fonte:
+    descricao: string             # [OBR] o que chega, de onde, nas palavras da pessoa
+    tipos: list                   # [OBR] lista de rótulos de material citados na P0.3, ex.: [transcricao, documento_cliente]
+    frequencia: enum              # [OBR] diaria | semanal | quinzenal | mensal | esporadica
+    confianca: enum               # [OBR] alta | media | baixa
+  decisao:
+    descricao: string             # [OBR] a decisão que o vault precisa sustentar
+    perguntas_recorrentes: list   # [OBR] ≥1 pergunta, na forma literal que a pessoa usou na P0.4
+    confianca: enum               # [OBR] alta | media | baixa
+  cadencia:
+    descricao: string             # [OBR] o ritmo real, com dia e hora quando houver
+    ancora: string|null           # [CND] o compromisso fixo que ancora o retorno, ex.: "segunda-feira"; null se não houver
+    tipo: enum                    # [OBR] diaria | semanal | quinzenal | mensal | por_prazo | nenhuma
+    confianca: enum               # [OBR] alta | media | baixa
+
+# ----------------------------------------------------------------------------
+# entidades — o teste de realidade (P0.6)
+# ----------------------------------------------------------------------------
+entidades:
+  organizacoes: list              # [OBR] pode ser vazia
+  pessoas: list                   # [OBR] pode ser vazia
+  produtos: list                  # [OBR] pode ser vazia
+  projetos: list                  # [OBR] pode ser vazia
+  volume_declarado: integer       # [OBR] total de nomes citados. 0–4 ⇒ vault enxuto; 16+ com agrupamento ⇒ confirma arquétipo F
+
+# ----------------------------------------------------------------------------
+# frentes — os blocos grandes de trabalho (A4, B2, C1, etc.)
+# ----------------------------------------------------------------------------
+frentes:                          # [CND] obrigatória nos ramos A, B, F, G; opcional nos demais
+  - nome: string                  # [OBR] nome da frente, nas palavras da pessoa
+    bloco: enum                   # [OBR] OPERACOES | MARKETING | CONTEUDO | PESQUISA | CASOS | ESTUDO | CUSTOM
+    entregaveis: list             # [OBR] o que sai dessa frente, citado pela pessoa. Cada entregável recorrente vira candidato a tipo
+
+# ----------------------------------------------------------------------------
+# dores — a matéria-prima do critério de sucesso (P0.2)
+# ----------------------------------------------------------------------------
+dores:
+  - id: string                    # [OBR] D1, D2, D3…
+    descricao: string             # [OBR] o episódio concreto, com o custo que ele teve
+    tipo: enum                    # [OBR] captura | recuperacao | cruzamento | prestacao_de_contas | esquecimento_de_decisao
+    prioridade: integer           # [OBR] 1 = mais dolorosa. Define a ordem inversa de corte no "enxuga mais" (§10.4)
+
+# ----------------------------------------------------------------------------
+# criterio_de_sucesso — o que a F8 vai medir. ≥1 obrigatório (C-P18)
+# ----------------------------------------------------------------------------
+criterio_de_sucesso:
+  - id: string                    # [OBR] CS1, CS2…
+    deriva_de: string             # [OBR] id de uma `dores[]`. Critério sem dor de origem reprova em C-P18
+    enunciado: string             # [OBR] frase verificável, não aspiracional. "Perguntar X devolve resposta com link para a fonte"
+    medida: string                # [OBR] o que se mede, ex.: "tempo até a resposta com citação"
+    alvo: string                  # [OBR] o valor que conta como sucesso, ex.: "menos de 2 minutos"
+    horizonte: string             # [OBR] quando se mede, ex.: "14 dias após o scaffold"
+    verificavel_por: string       # [OBR] quem verifica. Normalmente o próprio dono
+
+# ----------------------------------------------------------------------------
+# demandantes — quem passa trabalho (A2)
+# ----------------------------------------------------------------------------
+demandantes:                      # [CND] obrigatória se A2 foi feita; ≥2 com pesos diferentes ⇒ 11-Inbox-Demandas/
+  - nome: string                  # [OBR]
+    peso: enum                    # [OBR] ordem | negociavel | sugestao
+
+# ----------------------------------------------------------------------------
+# sensibilidade — T3 / H1
+# ----------------------------------------------------------------------------
+sensibilidade:
+  dado_sensivel: boolean          # [OBR] true ⇒ C-P07 exige repositorio ∈ {privado, nenhum} e sync desligado (VETO-16)
+  regra_aplicavel: string|null    # [CND] obrigatório se dado_sensivel == true. Ex.: "sigilo profissional", "LGPD"
+  sync_nuvem_permitido: boolean   # [OBR] false obrigatório quando dado_sensivel == true
+  perguntado_em: string           # [OBR] id da pergunta que cobriu o tema ("T3", ou "P0.7" quando T3 não foi gatilhada).
+                                  #       Registra que a questão foi coberta, mesmo sem T3.
+
+# ----------------------------------------------------------------------------
+# preferencias_declaradas — respostas técnicas diretas
+# ----------------------------------------------------------------------------
+preferencias_declaradas:
+  git_desejado: boolean                    # [OBR] da P0.7
+  tarefas_externas: boolean                # [CND] E4 — true ⇒ NÃO transformar o vault em gerenciador de tarefas
+  transcricao_vira_texto: boolean|null     # [CND] T1 — null se T1 não foi gatilhada
+  reuniao_precisa_pauta_e_registro: boolean|null  # [CND] T2 — null se T2 não foi gatilhada
+
+# ----------------------------------------------------------------------------
+# contradicoes — registro de arbitragem (§6.5)
+# ----------------------------------------------------------------------------
+contradicoes:                     # [OBR] lista, pode ser vazia
+  - campo: string                 # [OBR] caminho do campo contraditado, ex.: "trindade.cadencia.tipo"
+    ocorrencias: integer          # [OBR] 1 ⇒ arbitrar por comportamento; ≥2 ⇒ parar de arbitrar e excluir o componente
+    resolucao: enum               # [OBR] arbitrada_por_comportamento | componente_excluido
+    citacoes: list                # [OBR] as duas (ou mais) falas divergentes, literais
+
+# ----------------------------------------------------------------------------
+# lastro — o mapa campo → citação literal. Verificado por C-P09
+# ----------------------------------------------------------------------------
+# REGRA DE INTEGRIDADE: para todo item, `citacao` tem que ser SUBSTRING EXATA de
+# transcricao.jsonl[transcricao_n].resposta_literal. Falhou o substring → o campo
+# perde o lastro humano e vira `default`, contando para densidade_default (M4).
+lastro:
+  - campo: string                 # [OBR] caminho do campo neste arquivo, ex.: "trindade.fonte"
+    tipo: enum                    # [OBR] humano | default — `humano` exige citação verificável
+    pergunta_id: string           # [OBR] id canônico da pergunta, ex.: "P0.3", "T1", "A4b"
+    transcricao_n: integer        # [OBR] o `n` da linha correspondente em transcricao.jsonl
+    citacao: string               # [OBR] trecho LITERAL da resposta. Sem paráfrase, sem correção de gramática
+
+# ----------------------------------------------------------------------------
+# EXEMPLO MÍNIMO VÁLIDO (caso fictício — ver EXAMPLE.md para o caso completo)
+# ----------------------------------------------------------------------------
+# schema: "memex-kit/entrevista"
+# schema_versao: "2.0"
+# run_id: "2026-07-26-a1"
+# imutavel_desde: "2026-07-26T14:29:40-03:00"
+# ambiente:
+#   origem: F0
+#   so: "Windows 11 Pro 10.0.22631"
+#   shell: "PowerShell"
+#   git_instalado: true
+#   obsidian_instalado: true
+#   vault_path: "C:/Users/rafael/vaults/consultoria-farol"
+#   nome_do_vault: "consultoria-farol"
+#   destino_estado: vazio
+#   confirmado_pelo_humano: true
+# dono:
+#   nome: "Rafael"
+#   papel: "Consultor de operações"
+#   contexto_uma_frase: "Consultor PJ, um dia por semana, para um cliente único"
+#   nivel_tecnico: iniciante
+#   idioma: "pt-BR"
+#   modo_interacao: copiloto
+# arquetipo:
+#   primario: A
+#   primario_label: "Consultor/PJ — um cliente"
+#   confianca: alta
+#   secundario: null
+#   camadas_secundarias: []
+#   definido_na_pergunta: "P0.1"

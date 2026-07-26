@@ -1,0 +1,24 @@
+schema: "memex-kit/run"
+schema_versao: "2.0"
+
+run_id: "2026-07-26-a1"
+origem_run: null
+fase: F1
+estado: APROVADO
+motivo_do_estado: "duplo hash conferido em 2026-07-26T14:41:02-03:00"
+
+iniciado_em: "2026-07-26T14:01:03-03:00"
+ultima_atividade_em: "2026-07-26T14:41:02-03:00"
+ttl_suspensao_dias: 7
+expira_em: null
+
+orcamento:
+  descoberta_teto: 18
+  ajuste_teto_por_rodada: 2
+  ajuste_teto_total: 6
+
+modo: completo
+modo_forcado_por: null
+
+rodada_atual: 2
+rodadas_teto: 4

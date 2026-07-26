@@ -1,0 +1,178 @@
+# ============================================================================
+# schema: memex-kit/aprovacao
+# schema_versao: "2.0"
+# arquivo alvo: _kit/runs/<run_id>/03-aprovacao.yaml
+# fase: F2
+# ============================================================================
+#
+# Este arquivo é a ESPECIFICAÇÃO. Os valores à direita dos dois-pontos são
+# TIPOS, não dados.
+#
+# NATUREZA: PROVA DE CONSENTIMENTO. É o gate que separa a F2 da F3.
+#
+# POR QUE NÃO É UM BOOLEANO. Um `aprovado_pelo_humano: true` é gravado pelo
+# mesmo agente que fez a proposta, em arquivo mutável, sem timestamp, sem a
+# fala do humano e sem amarra nenhuma com o conteúdo aprovado. Três perguntas
+# ficam sem resposta: o humano aprovou? O QUÊ ele aprovou? Quando?
+#
+# Pior: se a apresentação for escrita à mão e o contrato for outro objeto, o
+# humano aprova a foto e a máquina constrói a planta. Por isso a apresentação é
+# GERADA — `render(02-contrato.yaml) → apresentacao-rev<N>.md`, determinístico,
+# mesmo contrato ⇒ mesmo byte. Foto e planta viram duas projeções do mesmo
+# objeto, e a divergência vira comparação em vez de julgamento.
+#
+# O DUPLO HASH: registra-se o hash do que foi MOSTRADO e o hash do que será
+# CONSTRUÍDO. Os dois são conferidos DUAS vezes: no gate de aprovação (fim da
+# F2) e no gate de construção (início da F3, antes do primeiro `mkdir`).
+#
+# NÃO EXISTE `aprovado_pelo_humano`. O campo foi REMOVIDO — não rebaixado, não
+# renomeado. Booleano rotulado como "flag de conveniência" é arma carregada em
+# cima da mesa: qualquer consumidor futuro que leia a flag em vez do hash
+# reintroduz o defeito original. O CONTROLE É O HASH. Quem quer saber se foi
+# aprovado lê historico[aprovacao_vigente].resposta_humana.classificacao e
+# confere os hashes.
+#
+# APROVAÇÃO É INDELEGÁVEL. `modo_interacao: autopilot` NUNCA cobre este
+# arquivo. Modo de autonomia governa execução, nunca consentimento.
+# `resposta_humana.literal` só pode conter uma fala do humano. Agente em
+# autopilot que chegue ao gate PARA e ESPERA. Silêncio não é "sim".
+#
+# MUTABILIDADE: append. Uma entrada em `historico[]` por rodada. Entrada de
+# rodada anterior NUNCA é editada — ela é o registro de que aquela versão foi
+# mostrada e recusada ou ajustada.
+#
+# LEGENDA DE OBRIGATORIEDADE
+#   [OBR]  obrigatório sempre — ausência bloqueia
+#   [CND]  obrigatório sob condição declarada no comentário
+#   [OPC]  opcional
+# ============================================================================
+
+schema: string                    # [OBR] literal "memex-kit/aprovacao"
+schema_versao: string             # [OBR] literal "2.0" — checado por C-P11
+run_id: string                    # [OBR] mesmo run_id do 00-run.yaml
+
+# ----------------------------------------------------------------------------
+# historico — uma entrada por rodada apresentada. Máximo 4 (§10.7)
+# ----------------------------------------------------------------------------
+historico:
+  - rodada: integer               # [OBR] 1 a 4. A rodada 4 é a proposta mínima congelada
+    revisao_apresentada: integer  # [OBR] o `revisao` do 02-contrato.yaml que gerou esta apresentação
+
+    apresentacao:
+      arquivo: string             # [OBR] nome do arquivo, ex.: "apresentacao-rev2.md"
+      sha256: string              # [OBR] sha256 dos BYTES do arquivo apresentado, prefixado "sha256:"
+      apresentado_em: string      # [OBR] ISO-8601 com offset. Quando o texto foi exibido ao humano
+
+    objeto_aprovado:              # [CND] obrigatório na rodada cuja classificacao é de aprovação.
+                                  #       Ausente nas rodadas de ajuste que não aprovaram nada
+      arquivo: string             # [OBR] literal "02-contrato.yaml"
+      sha256: string              # [OBR] sha256 dos BYTES do contrato no instante da aprovação
+
+    vinculo:                      # [CND] obrigatório junto com objeto_aprovado
+      render_confere: boolean     # [OBR] resultado de: sha256(render(contrato)) == apresentacao.sha256.
+                                  #       false ⇒ VETO-13, não se constrói
+      verificado_em: string       # [OBR] ISO-8601 do momento em que a comparação foi executada.
+                                  #       Ler de volta e comparar — nunca declarar por intenção
+
+    resposta_humana:
+      literal: string             # [OBR] as PALAVRAS EXATAS do humano. Sem paráfrase, sem limpeza.
+                                  #       É esta string que prova o consentimento, não a classificação
+      em: string                  # [OBR] ISO-8601 de quando a pessoa respondeu
+      classificacao: enum         # [OBR] aprovado | aprovado_com_ajuste | aprovado_por_omissao
+                                  #       | recusado | abandonado
+                                  #       aprovado_por_omissao ⇒ contrato TEM que estar em modo: minimo,
+                                  #       senão o PASSO 4 do gate (§10.6.2) BLOQUEIA.
+                                  #       Esta classificação NUNCA pode ser produzida pelo agente:
+                                  #       nasce da fala literal do humano (§10.0)
+
+    escopo_aprovado: list         # [OBR] blocos do contrato cobertos pelo "sim", ex.:
+                                  #       [estrutura_pastas, tipos, plugins, operacoes, cadencia, git, seed, sensibilidade]
+                                  #       Sob aprovado_por_omissao, limitado ao mínimo
+    escopo_nao_aprovado: list     # [OBR] o que foi explicitamente recusado nesta rodada, por caminho no contrato.
+                                  #       Pode ser vazia
+    aprovado_por: string|null     # [CND] nome de quem aprovou; obrigatório quando classificacao é de aprovação
+
+# ----------------------------------------------------------------------------
+# ponteiro
+# ----------------------------------------------------------------------------
+aprovacao_vigente: integer|null   # [OBR] número da rodada válida em historico[]. null enquanto nada foi aprovado
+                                  #       Este ponteiro + os hashes são o gate INTEIRO.
+                                  #       Não existe campo booleano de aprovação neste arquivo
+
+# ============================================================================
+# O QUE TORNA O GATE REAL — a MESMA lista, executada em DOIS momentos (§10.6.1)
+#
+#   Gate de APROVAÇÃO   — fim da F2, ao receber o "sim".  Verde ⇒ TR-13 (APROVADO)
+#   Gate de CONSTRUÇÃO  — início da F3, antes do 1º mkdir. Verde ⇒ TR-22 (CONSUMIDO)
+#                          Vermelho ⇒ TR-23: APROVADO → ABORTADO, SEM VOLTA
+# ============================================================================
+#
+# PASSO 0 — VALIDAÇÃO (autobloqueio)
+#      Re-executar: node _kit/bin/validate-perfil.mjs --run _kit/runs/<run_id>
+#        binário ausente → exit 2 → BLOQUEIA. "Não existe validador; não construo."
+#        exit != 0 → BLOQUEIA, citando os IDs de check vermelhos.
+#        veredito != APTO_PARA_APRESENTACAO → BLOQUEIA.
+#        arquivos_validados[].sha256 divergente do disco, ou `assinatura`
+#          recalculada divergente → BLOQUEIA. "O relatório é de outra versão."
+#
+# PASSO 1 — sha256(02-contrato.yaml) == historico[aprovacao_vigente].objeto_aprovado.sha256 ?
+#      não → VETO-13. BLOQUEIA. "O que vou construir não é o que foi aprovado."
+#
+# PASSO 2 — sha256(render(02-contrato.yaml)) == historico[aprovacao_vigente].apresentacao.sha256 ?
+#      não → VETO-13. BLOQUEIA. "O que foi mostrado não é o que está no contrato."
+#
+# PASSO 3 — historico[aprovacao_vigente].resposta_humana.classificacao ∈
+#      {aprovado, aprovado_com_ajuste, aprovado_por_omissao} ?
+#      não → BLOQUEIA.
+#
+# PASSO 4 — classificacao == aprovado_por_omissao ∧ contrato.modo != minimo ?
+#      sim → BLOQUEIA. Consentimento por omissão não constrói além do mínimo.
+#
+# PASSO 5 — TRANSIÇÃO
+#      Verdes no gate de aprovação  → TR-13, 00-run.yaml.estado = APROVADO.
+#      Verdes no gate de construção → F3 constrói e, ao concluir, TR-22 = CONSUMIDO.
+#
+# Seis passos, três hashes comparados, zero julgamento.
+# Vault não aprovado não nasce. Nunca.
+# ============================================================================
+
+# ----------------------------------------------------------------------------
+# EXEMPLO PREENCHIDO (caso fictício, hashes truncados para leitura)
+# ----------------------------------------------------------------------------
+# schema: "memex-kit/aprovacao"
+# schema_versao: "2.0"
+# run_id: "2026-07-26-a1"
+# historico:
+#   - rodada: 1
+#     revisao_apresentada: 1
+#     apresentacao:
+#       arquivo: "apresentacao-rev1.md"
+#       sha256: "sha256:1c9a7f0b5e2d4a6c8b3f1e0d9c7a5b3f1e0d9c7a5b3f1e0d9c7a5b3f1e0d9c7a"
+#       apresentado_em: "2026-07-26T14:34:55-03:00"
+#     resposta_humana:
+#       literal: "tira o kanban, não vou usar board"
+#       em: "2026-07-26T14:35:40-03:00"
+#       classificacao: aprovado_com_ajuste
+#     escopo_aprovado: []
+#     escopo_nao_aprovado: ["plugins[obsidian-kanban]"]
+#     aprovado_por: null
+#   - rodada: 2
+#     revisao_apresentada: 2
+#     apresentacao:
+#       arquivo: "apresentacao-rev2.md"
+#       sha256: "sha256:4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c"
+#       apresentado_em: "2026-07-26T14:39:10-03:00"
+#     objeto_aprovado:
+#       arquivo: "02-contrato.yaml"
+#       sha256: "sha256:9a8b7c6d5e4f30211a2b3c4d5e6f70819a8b7c6d5e4f30211a2b3c4d5e6f7081"
+#     vinculo:
+#       render_confere: true
+#       verificado_em: "2026-07-26T14:41:01-03:00"
+#     resposta_humana:
+#       literal: "isso, pode criar"
+#       em: "2026-07-26T14:40:58-03:00"
+#       classificacao: aprovado
+#     escopo_aprovado: [estrutura_pastas, tipos, plugins, operacoes, cadencia, git, seed, sensibilidade]
+#     escopo_nao_aprovado: []
+#     aprovado_por: "Rafael"
+# aprovacao_vigente: 2

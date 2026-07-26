@@ -1,0 +1,39 @@
+schema: "memex-kit/aprovacao"
+schema_versao: "2.0"
+run_id: "2026-07-26-a1"
+
+historico:
+  - rodada: 1
+    revisao_apresentada: 1
+    apresentacao:
+      arquivo: "apresentacao-rev1.md"
+      sha256: "sha256:1c9a7f0b5e2d4a6c8b3f1e0d9c7a5b3f1e0d9c7a5b3f1e0d9c7a5b3f1e0d9c7a"
+      apresentado_em: "2026-07-26T14:34:55-03:00"
+    resposta_humana:
+      literal: "tira o kanban, não vou usar board"
+      em: "2026-07-26T14:35:40-03:00"
+      classificacao: aprovado_com_ajuste
+    escopo_aprovado: []
+    escopo_nao_aprovado: ["plugins[obsidian-kanban]"]
+
+  - rodada: 2
+    revisao_apresentada: 2
+    apresentacao:
+      arquivo: "apresentacao-rev2.md"
+      sha256: "sha256:254221a77a263b652ee9eea0e9c930380f47d5826799c3f33bacf831f48b3ce5"
+      apresentado_em: "2026-07-26T14:39:10-03:00"
+    objeto_aprovado:
+      arquivo: "02-contrato.yaml"
+      sha256: "sha256:0000000000000000000000000000000000000000000000000000000000000001"
+    vinculo:
+      render_confere: true
+      verificado_em: "2026-07-26T14:41:01-03:00"
+    resposta_humana:
+      literal: "isso, pode criar"
+      em: "2026-07-26T14:40:58-03:00"
+      classificacao: aprovado
+    escopo_aprovado: [estrutura_pastas, tipos, plugins, operacoes, cadencia, git, seed, sensibilidade]
+    escopo_nao_aprovado: []
+    aprovado_por: "Alex"
+
+aprovacao_vigente: 2

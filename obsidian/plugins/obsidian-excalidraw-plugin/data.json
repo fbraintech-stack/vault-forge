@@ -1,0 +1,11 @@
+{
+  "folder": "{{CANVAS}}",
+  "drawingFilenamePrefix": "Drawing ",
+  "drawingFilenameDateTime": "YYYY-MM-DD HH.mm.ss",
+  "compress": true,
+  "autosave": true,
+  "autosaveIntervalDesktop": 60000,
+  "autosaveIntervalMobile": 30000,
+  "embedUseExcalidrawFolder": true,
+  "taskboneEnabled": false
+}

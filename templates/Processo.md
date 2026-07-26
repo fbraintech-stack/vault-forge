@@ -1,0 +1,91 @@
+---
+type: processo
+status: rascunho
+tags: [processo]
+created: <% tp.date.now("YYYY-MM-DD") %>
+updated: <% tp.date.now("YYYY-MM-DD") %>
+owner-atual:
+frequencia:
+organizacao:
+area:
+tempo-medio-total:
+kpi-principal:
+---
+
+# <% tp.file.title %>
+
+> [!info] O que este processo entrega
+> {input} → {output}. Roda {frequência}, sob responsabilidade de {[[Owner]]}.
+
+## Processo ATUAL (as-is)
+
+### Passo a passo
+
+1.
+2.
+3.
+
+### Quem faz o quê
+
+| # | Passo | Executor | Ferramenta | Tempo |
+|---|---|---|---|---|
+| 1 | | | | |
+
+### Inputs e outputs
+
+| | Item | Origem / Destino |
+|---|---|---|
+| Input | | |
+| Output | | |
+
+### Onde dói
+
+> [!warning] Gargalo
+> {sintoma observável — não o diagnóstico}. Frequência: {}. Tempo perdido: {}.
+
+## Processo DESEJADO (to-be)
+
+### Passo a passo
+
+1.
+2.
+
+### O que muda
+
+-
+
+### O que é preciso para chegar lá
+
+- [ ]
+
+## GAP
+
+| Dimensão | Atual | Desejado | Delta |
+|---|---|---|---|
+| Tempo total | | | |
+| Custo por execução | | | |
+| Taxa de erro | | | |
+| Escala (volume máximo) | | | |
+| Dependência humana | | | |
+
+## Medição
+
+| Campo | Valor |
+|---|---|
+| KPI principal | |
+| Baseline | |
+| Meta | |
+| Janela de medição | |
+
+## Maturidade
+
+- [ ] 1. Existe e é executado
+- [ ] 2. Está documentado aqui
+- [ ] 3. Tem dono declarado
+- [ ] 4. Tem KPI com baseline medido
+- [ ] 5. Foi otimizado ao menos uma vez
+- [ ] 6. Roda sem depender de uma pessoa específica
+
+## Páginas relacionadas
+
+- [[ ]]
