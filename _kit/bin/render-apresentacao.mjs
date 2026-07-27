@@ -86,6 +86,7 @@ const ROTULO_OBRIGATORIO = {
   'R-OBR-05': 'o manual do assistente',
   'R-OBR-06': 'o catálogo de tudo',
   'R-OBR-07': 'o histórico do vault',
+  'R-OBR-08': 'o que você fez e o que ficou pendente',
 };
 
 // §7.6 — os passos de `fluxo[]` em portugues de gente.
@@ -202,7 +203,7 @@ function conferirContrato(ctx) {
   const falhas = [];
 
   if (String(c.schema) !== 'memex-kit/contrato') falhas.push(`02-contrato.yaml: schema="${c.schema}", esperado "memex-kit/contrato"`);
-  if (!(String(c.schema_versao) === '2.0' || Number(c.schema_versao) === 2)) falhas.push(`02-contrato.yaml: schema_versao="${c.schema_versao}", esperado "2.0"`);
+  if (!(String(c.schema_versao) === '3.0' || Number(c.schema_versao) === 3)) falhas.push(`02-contrato.yaml: schema_versao="${c.schema_versao}", esperado "3.0" (artefato v2.1? migre para o schema v3.1 antes de apresentar)`);
   if (vazio(c.run_id)) falhas.push('02-contrato.yaml: run_id ausente');
   if (c.revisao == null || Number.isNaN(Number(c.revisao))) falhas.push('02-contrato.yaml: revisao ausente ou nao numerica');
   if (!['completo', 'minimo'].includes(String(c.modo))) falhas.push(`02-contrato.yaml: modo="${c.modo}" (use completo ou minimo)`);

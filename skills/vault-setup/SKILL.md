@@ -86,7 +86,7 @@ Aqui está o seu vault — pronto para construir quando quiser.
 ├── 04-Entregas/           FRENTE 2 — Projetos/ Produtos/
 ├── 05-Conhecimento/       Conceitos atemporais
 ├── 06-Fontes-Raw/         ⚠️ IMUTÁVEL — material bruto, nunca editado
-├── 07-Diario/             Daily notes + Resumos/ semanais
+├── 07-Diario/             NÚCLEO — registro do dia (feito · decidido · pendente) + Resumos/
 ├── 08-Canvas/             Mapas visuais (.canvas)
 ├── 09-Panoramas/          Dashboards declarativos (.base)
 ├── 11-Inbox-Demandas/     Porta de entrada única de pedidos externos
@@ -96,6 +96,7 @@ Aqui está o seu vault — pronto para construir quando quiser.
 
 Skills instaladas: vault-diario · vault-captura · vault-tldr · vault-ingest
                    vault-contexto · vault-lint · vault-schema
+                   (vault-diario e a camada 07-Diario/ são núcleo — entram sempre)
 
 Digite "construir" para criar isso, ou me diga o que mudar.
 ```
@@ -142,7 +143,7 @@ Em seguida, nesta ordem:
 
    > Append-only. Toda operação ganha uma entrada com o prefixo
    > `## [YYYY-MM-DD] {tipo} | <título>`.
-   > Tipos: ingest · query · lint · capture · processa-inbox · decision · nota · schema
+   > Tipos: ingest · query · lint · capture · processa-inbox · save · decision · nota · schema
    > Parse (PowerShell): Select-String -Pattern "^## \[" log.md | Select-Object -Last 5
    > Parse (Unix):       grep -E '^## \[' log.md | tail -5
    ```
@@ -194,7 +195,11 @@ Liste o que foi criado, e então **os dois passos manuais que só o usuário pod
 
 Termine devolvendo o turno:
 
-> *"Vault pronto. Quer começar registrando o dia de hoje? É só pedir o diário."*
+> *"Vault pronto. Abri o diário de hoje — é onde vai ficar o que você fez, o que decidiu e o que ficou pendente. Por onde começamos?"*
+
+> **Não pergunte se a pessoa quer diário.** `07-Diario/` e o tipo `daily` são núcleo irredutível
+> (`R-OBR-08`): entram em todo vault, inclusive no mínimo. Crie o daily do dia da entrega junto com
+> a estrutura — o vault nasce já sabendo registrar o que falta fazer.
 
 ---
 

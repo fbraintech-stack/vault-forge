@@ -98,8 +98,8 @@ vault/
 │   ├── Conversas/                       [imutavel]  R-RAW-01 (conversa com usuário)
 │   ├── Transcricoes/                    [imutavel]  T1
 │   └── Diversos/                        [imutavel]
-├── 07-Diario/                           [diario]    R-PASTA-07 (ritmo de sprint/semana)
-│   └── Resumos/                         [diario]    derivado da cadência
+├── 07-Diario/                           [diario]    R-OBR-08 — NÚCLEO, sempre
+│   └── Resumos/                         [diario]    R-PASTA-07 — derivado da cadência
 ├── index.md                             [wiki]      R-OBR-06
 └── log.md                               [wiki]      R-OBR-07
 ```
@@ -129,7 +129,7 @@ Contagem de 1º nível: 7 pastas. Alvo 6, teto 8. No estágio **pagante**, acres
 | `bases` (ou `dataview`) | `paineis: [{nome, tipo_alvo, colunas[], filtro}]` — ex.: "Decisões dos últimos 90 dias", `tipo_alvo: [decisao]`, `colunas: [data, escolha, motivo]` |
 | `obsidian-git` | `auto_commit_min`, `push_automatico: false`, `mensagem_padrao` |
 | `calendar` | `pasta_diario`, `formato_data` |
-| `obsidian-excalidraw-plugin` | `pasta` — só se citou desenhar fluxo/arquitetura |
+| `obsidian-excalidraw-plugin` | `pasta` — **stack padrão (ESSENCIAL)**; em G o uso típico é desenhar funil e arquitetura |
 
 ### 5.4 Operações ativas
 
@@ -148,12 +148,19 @@ Contagem de 1º nível: 7 pastas. Alvo 6, teto 8. No estágio **pagante**, acres
 
 | Item | Valor típico em G |
 |---|---|
-| `daily_notes` | `true` — founder tem ritmo diário de trabalho no produto |
+| `daily_notes` | **`true` — sempre** (`R-OBR-08`). Em G o ritmo é diário: o trabalho no produto acontece todo dia |
 | `weekly_notes` | `false` |
 | `resumo_periodico` | `semanal`, na **véspera** do dia de revisão de números ou do fim de sprint |
 | `gatilho` | Sprint review, weekly com sócio, ou dia fixo de olhar métrica (P0.5) |
 
 Se o produto tem data de lançamento citada, acrescentar **contagem regressiva + marcos** (§7.7 do PROTOCOL), como em D4/I1.
+
+
+> **O diário é núcleo, não opção.** `07-Diario/` + o tipo `daily` entram em **todo** vault gerado pelo kit (`R-OBR-08`), do mais completo ao mínimo. Nenhuma pergunta da entrevista decide se ele existe — P0.5 e o ramo decidem **o ritmo** e **o conteúdo** do registro. Motivo: o vault não serve só para não perder dado; serve para organizar o projeto, pesquisar e **saber o que falta**. O diário é o instrumento dessa terceira função.
+>
+> **O que o registro guarda em G:** **a decisão tomada e o que ela fecha** — que caminho deixou de estar aberto, e por quê. Mais o número que mudou no dia e a pendência com data. Founder decide muito e registra pouco; o diário é o antídoto direto disso.
+>
+> **Se P0.5 vier sem compromisso fixo:** o diário **continua existindo**. O que cai é o resumo periódico automático (`07-Diario/Resumos/`, `R-PASTA-07`, derivado de `cadencia.resumo_periodico`) e o registro passa a ser **por sessão de trabalho** em vez de por dia de calendário. A pendência com data (`- [ ] ... 📅 YYYY-MM-DD`) é obrigatória nos dois ritmos.
 
 ---
 
@@ -165,7 +172,7 @@ Se o produto tem data de lançamento citada, acrescentar **contagem regressiva +
 | Teto que bloqueia | **8** |
 | Teto de plugins | **5** |
 
-> `nivel_tecnico: iniciante` ⇒ **máximo 4 plugins**, cortando de baixo para cima na ordem `templater → bases → calendar → obsidian-git → quickadd → kanban → tasks → excalidraw → spaced-repetition`. Prevalece sobre o teto do arquétipo (C-P06).
+> `nivel_tecnico: iniciante` ⇒ **máximo 4 plugins**, cortando de baixo para cima na ordem `templater → bases → obsidian-git → tasks → excalidraw → quickadd → calendar → kanban → spaced-repetition`. Prevalece sobre o teto do arquétipo (C-P06).
 
 Teto de plugins mais baixo que a média (5) é proposital: founder tende a instalar ferramenta por curiosidade técnica, e cada plugin é superfície de manutenção que compete com o produto.
 
@@ -178,7 +185,7 @@ Teto de plugins mais baixo que a média (5) é proposital: founder tende a insta
 | `Metricas/` e `Suporte/` com G1 = "construindo" | Não há usuário; pasta nasce vazia | `nao_citado` |
 | `Feedback/` e `Hipoteses/` com G1 = "construindo" | Idem — só entram no estágio "testando" | `nao_citado` |
 | Roadmap com trimestres futuros | Estrutura antecipatória; Armadilha 3 | `nao_citado` |
-| Backlog de tarefas dentro do vault quando já usa Linear/Jira/Trello | Duplicar gerenciador funcionando | `pedido_sem_rotina` |
+| Backlog de tarefas do time dentro do vault quando já usa Linear/Jira/Trello | Duplicar gerenciador funcionando. **Não confundir com o plugin `obsidian-tasks-plugin`**, que é ESSENCIAL e cobre outra coisa: a pendência ancorada na página (*"esta decisão depende da entrevista de quinta"*). Backlog é execução; pendência é conhecimento | `pedido_sem_rotina` |
 | `11-Inbox-Demandas/` | Não há demandante externo com pesos distintos | `nao_citado` |
 | Wiki de código / documentação técnica que já vive no repositório do produto | Duplicação com divergência garantida | `pedido_sem_rotina` |
 | Board kanban pedido como "quero ver o fluxo" sem etapas nomeadas | Sem estados literais, o board é decorativo | `pedido_sem_rotina` |
@@ -191,7 +198,7 @@ Teto de plugins mais baixo que a média (5) é proposital: founder tende a insta
 
 | Risco | Sintoma observável | Mitigação |
 |---|---|---|
-| **Vault que vira segundo backlog** — duplica a ferramenta de tarefas do time | Card no Linear e página no vault divergem em uma semana | O vault guarda **por que** se decidiu; a ferramenta guarda **o que** falta fazer. Regra escrita no AGENTS.md |
+| **Vault que vira segundo backlog** — duplica a ferramenta de tarefas do time | Card no Linear e página no vault divergem em uma semana | O vault guarda **por que** se decidiu e o que falta **para a página ficar completa**; a ferramenta guarda **o que** o time tem que entregar. Sem sincronia entre os dois, por escolha. Regra escrita no AGENTS.md |
 | **Decisão sem motivo** — ADR com escolha registrada e campo `motivo` vazio | Páginas `decisao` com motivo em branco | `motivo` é `frontmatter_obrigatorio` (R-TIPO-21). Com G3 = sim, `*lint` trata vazio como erro, não aviso |
 | **Estrutura do estágio errado** — montar para "pagante" quem está construindo | `Metricas/` e `Suporte/` vazias após 30 dias | G1 determina o corte. Estágio futuro entra por **run de evolução** (§12 do PROTOCOL), não por antecipação |
 | **Credencial ou dado de usuário no git** | `.env`, token ou export de base commitado | T3 obrigatoriamente perguntada quando há usuário. `.gitignore` explícito; repositório privado ou nenhum (C-P07 / VETO-16) |

@@ -297,6 +297,28 @@ precisa de filtro"; a avaliação nunca aconteceu.
 
 ---
 
+### A9 · Caminho de plugin apontando para pasta que não existe
+
+**O defeito.** No `data.json` do Excalidraw, `templateFilePath` apontava para
+`Excalidraw/Template.excalidraw` — **uma pasta que não existia naquele vault** (os desenhos iam
+para `08-Canvas`, conforme a chave `folder`). Era resto do default de fábrica, nunca revisado.
+Consequência: a criação de desenho quebrava, e a mensagem de erro não apontava a causa.
+
+**Por que é a mesma família da A4 (templates órfãos).** Config de plugin guarda **caminho em
+texto**, e texto não é verificado por ninguém até alguém usar a função. Um caminho errado no
+JSON é indistinguível de um caminho certo — até falhar.
+
+**Contra-mecanismo:**
+- **Pasta antes do plugin.** Toda pasta de destino (`{{CANVAS}}` para o Excalidraw,
+  `{{TEMPLATES}}` para o Templater) existe **antes** de o plugin ser ativado.
+- **Campo vazio é melhor que campo errado.** O kit distribui `templateFilePath: ""`,
+  `cropFolder: ""` e `annotateFolder: ""`: vazio cai no default do plugin; caminho errado quebra
+  em silêncio. Só preencha depois de o arquivo existir.
+- **Teste de fumaça na validação:** criar um desenho e conferir que ele nasceu na pasta certa
+  (Etapa 4 do `obsidian/README.md`).
+
+---
+
 ## 4. Regra final
 
 Três padrões atravessam todas as armadilhas acima:

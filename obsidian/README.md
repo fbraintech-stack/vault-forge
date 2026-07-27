@@ -65,6 +65,8 @@ A ordem importa por um motivo mecânico: um `data.json` colado **antes de o plug
 
 1. Criar a pasta do vault e **toda a árvore de pastas** que os `folder_templates` referenciam.
    > **As pastas precisam existir ANTES dos folder templates.** O Templater não cria pasta — ele só casa caminho. Uma pasta faltando significa um template que nunca dispara, silenciosamente.
+   >
+   > ⚠️ **Isso inclui a pasta `{{CANVAS}}`, que é o destino dos desenhos do Excalidraw.** O mesmo princípio vale para ele — e com uma consequência pior, descrita na Etapa 2. Crie a pasta agora.
 2. Colocar os templates em `{{TEMPLATES}}/`. Os nomes precisam bater exatamente com os do `templater-obsidian/data.json`.
 3. `git init` na raiz do vault. O Obsidian Git exige um repositório já inicializado (`basePath: ""` significa "raiz do vault").
 4. Copiar o `gitignore-recomendado.txt` desta pasta para `.gitignore` na raiz do vault. **Antes do primeiro commit** — senão o `workspace.json` já entra no histórico.
@@ -87,10 +89,25 @@ A ordem importa por um motivo mecânico: um `data.json` colado **antes de o plug
    | 4 | **QuickAdd** | **Depois do Templater** — as choices apontam para templates que o Templater processa |
    | 5 | **Find orphaned files** | Independente |
    | 6 | **Tasks** | Registra os tipos `TQ_*` em `types.json` sozinho — não crie à mão |
-   | 7 | **Advanced URI**, **Omnisearch**, **Tag Wrangler** | Independentes, a qualquer momento |
-   | 8 | **Obsidian Git** | **Por último**, e só depois do `git init`. Ligado cedo demais, o primeiro auto-commit captura um vault meio-pronto. |
+   | 7 | **Excalidraw** | ⚠️ **Só depois de a pasta `{{CANVAS}}` existir** — ver o passo 8.1 abaixo |
+   | 8 | **Advanced URI**, **Omnisearch**, **Tag Wrangler** | Independentes, a qualquer momento |
+   | 9 | **Obsidian Git** | **Por último**, e só depois do `git init`. Ligado cedo demais, o primeiro auto-commit captura um vault meio-pronto. |
+
+   **8.1 — Antes de ativar o Excalidraw, confirme que a pasta de destino existe.**
+
+   > 🚨 **A armadilha real.** Num vault auditado para montar este kit, a config do Excalidraw apontava o template para `Excalidraw/Template.excalidraw` — **uma pasta que não existia naquele vault** (os desenhos iam para `08-Canvas`). Era resto do default de fábrica. Resultado: a criação de desenho quebrava, e a mensagem de erro não dizia isso.
+   >
+   > O `data.json` deste kit sai com `"templateFilePath": ""` **de propósito** — campo vazio nunca aponta para o lugar errado. Mas a chave `folder` (`{{CANVAS}}`) **precisa apontar para uma pasta que já exista**. Confirme antes de ativar:
+   >
+   > ```powershell
+   > Test-Path ".\{{CANVAS}}"   # tem que retornar True
+   > ```
+   >
+   > Se você **quiser** um template de desenho, crie o arquivo primeiro e só então preencha `templateFilePath`. **Caminho apontando para arquivo inexistente é pior que campo vazio** — o vazio usa o default do plugin; o caminho errado quebra em silêncio.
 
 9. **Ative cada plugin logo após instalar** — é o toggle que grava o id em `community-plugins.json`.
+
+   > O `realclaudian` (Claudian) **não faz parte da instalação padrão** e não está no `community-plugins.json` deste kit — é 🔵 recomendado com condições, não essencial. Se for adotá-lo, leia a seção 5b de [`docs/pt-BR/05-stack-e-plugins.md`](../docs/pt-BR/05-stack-e-plugins.md) antes: há três homônimos na galeria, e as condições (Git antes, nunca modo bypass) não são opcionais.
 
 ### Etapa 3 — Aplicar as configurações
 
@@ -106,6 +123,7 @@ A ordem importa por um motivo mecânico: um `data.json` colado **antes de o plug
 | Ctrl+P → *QuickAdd: Nova Demanda* | Pede o título e cria `{{INBOX}}/YYYY-MM-DD - Titulo.md` |
 | Abrir um arquivo `.base` em `{{PAINEIS}}` | Renderiza a tabela. Se abrir como texto: core `bases` desligado ou Obsidian < 1.9 |
 | Digitar `- [ ] teste` e clicar no checkbox duas vezes | Vira `[/]` e depois `[x]` com data ✅ |
+| Ctrl+P → *Excalidraw: Create new drawing* | Nasce um `Drawing YYYY-MM-DD HH.mm.ss.excalidraw.md` **dentro de `{{CANVAS}}`**. Se der erro ou nada aparecer: a pasta não existe, ou `templateFilePath` aponta para arquivo inexistente |
 | Esperar 15 min, ou Ctrl+P → *Git: Commit all changes* | Aparece um commit `vault: auto-commit YYYY-MM-DD HH:mm` |
 
 ### Etapa 5 — Linter, por último e devagar
@@ -151,11 +169,21 @@ obsidian vault="meu-vault" plugin:reload id=quickadd
 | Arquivo | Conteúdo | Placeholders |
 |---|---|---|
 | `core-plugins.json` | 30 core plugins. `bases: true` (obrigatório), `sync: false`, `templates: false` (o Templater assume) | — |
-| `community-plugins.json` | Os 10 ids do stack, na ordem de carregamento | — |
-| `daily-notes.json` | Só `folder`. **Sem a chave `template`** — decisão deliberada, ver abaixo | `{{DIARIO}}` |
+| `community-plugins.json` | Os 11 ids do stack, na ordem de carregamento. **Inclui `obsidian-tasks-plugin` e `obsidian-excalidraw-plugin`** — ambos ESSENCIAIS desde 26/07/2026. **Não inclui `realclaudian`** (recomendado, não essencial) | — |
+| `daily-notes.json` | `folder` + `format`. **Sem a chave `template`** — decisão deliberada, ver abaixo | `{{DIARIO}}` |
 | `templates.json` | Pasta e formatos do core Templates, mantido como fallback | `{{TEMPLATES}}` |
 | `graph.json` | 6 grupos de cor por tag, `search` vazio | tags de exemplo |
 | `app.json` · `appearance.json` · `hotkeys.json` | `{}` — literalmente vazios | — |
+
+> 🔒 **Sobre `"format": "YYYY-MM-DD"` — é requisito funcional, não preferência estética.**
+>
+> O valor está **declarado explicitamente** em vez de deixado no default do Obsidian, e o motivo é operacional: **com formato de data que inclui prefixo de pasta** (`YYYY/YYYY-MM-DD`, `YYYY/MMMM/YYYY-MMM-DD`), há relato de que os comandos **`Daily notes: Open previous/next daily note` somem do Command Palette**. O relato está no *Bug graveyard* do fórum oficial, sem status de resolução registrado.
+>
+> Como o diário é obrigatório neste kit, perder a navegação nativa entre dias não é detalhe. **Formato plano mantém os comandos existindo.**
+>
+> Quem quiser as dailies separadas por ano em subpastas precisa saber que está trocando a navegação nativa por organização de pastas — e que **o agrupamento visual por ano e mês já vem de graça** no `.base` de navegação temporal, sem tocar no formato. Ver `docs/pt-BR/05-stack-e-plugins.md`, seção 4b.
+>
+> ❓ **Não verificado:** se o bug ainda ocorre no Obsidian 1.12.7. A regra é conservadora.
 
 **Sobre `daily-notes.json` sem `template`:** se o core define um template para o diário **e** o Templater tem um folder template para a mesma pasta com `trigger_on_file_creation: true`, os dois disparam e o conteúdo sai duplicado. Este kit resolve dando a autoridade ao Templater, que tem acesso a `tp.date` e `tp.file`. **Se preferir o inverso**, remova o folder template do diário do `templater-obsidian/data.json` e adicione `"template": "{{TEMPLATES}}/Daily"` aqui. Escolha uma, nunca as duas.
 
@@ -172,15 +200,27 @@ obsidian vault="meu-vault" plugin:reload id=quickadd
 | `plugins/templater-obsidian/data.json` | 17 folder templates. `enable_system_commands: false` e `user_scripts_folder: ""` são **postura de segurança**, não descuido |
 | `plugins/obsidian-git/data.json` | Auto-commit a cada 15 min, **push desabilitado** (`disablePush: true`) |
 | `plugins/quickadd/data.json` | 4 choices de exemplo. O bloco `migrations` é **obrigatório** |
-| `plugins/obsidian-tasks-plugin/data.json` | Ciclo `[ ]` → `[/]` → `[x]`, com `[-]` para cancelada |
+| `plugins/obsidian-tasks-plugin/data.json` | 4 status: ciclo `[ ]` → `[/]` → `[x]`, com `[-]` para cancelada. Datas automáticas ligadas. **Ver as notas abaixo** |
 | `plugins/dataview/data.json` | **JS desligado** nos dois flags. Só instale se precisar do escape hatch |
-| `plugins/obsidian-excalidraw-plugin/data.json` | **Só as 9 chaves que importam.** Opcional |
+| `plugins/obsidian-excalidraw-plugin/data.json` | **12 chaves, das 173 do arquivo real.** `templateFilePath` vazio de propósito. **Ver as notas abaixo** |
 
 > **Sobre o Templater:** os arrays com string vazia — `"templates_pairs": [["",""]]`, `"enabled_templates_hotkeys": [""]`, `"startup_templates": [""]`, `"ignore_folders_on_creation": [{"folder":""}]` — **não são bug.** São placeholders que o plugin espera. Removê-los pode fazer o Templater falhar ao abrir as configurações. **Copie como estão.**
 >
 > **Sobre o QuickAdd:** o bloco `migrations` com as 11 flags `true` é estado interno de versão. Sem ele, o plugin roda migrações no boot e **pode reescrever suas choices**. Não remova.
 >
-> **Sobre o Excalidraw:** o `data.json` real do plugin tem 173 chaves de topo, a maioria cache, paletas e estado de sessão. **Não copie o arquivo completo de outro vault.** Use estas 9 chaves, ou só ajuste a pasta pela interface.
+> **Sobre o Tasks — as escolhas, uma a uma:**
+>
+> - **Quatro status, não dois.** `[ ]` pendente (`TODO`) · `[/]` em andamento (`IN_PROGRESS`) · `[x]` feito (`DONE`) · `[-]` cancelada (`CANCELLED`). "Em andamento" existe porque, sem ele, tudo que foi começado e não terminou fica visualmente igual ao que nunca foi tocado — e é exatamente essa a informação que importa quando você retoma o vault depois de uma semana. "Cancelada" existe para **não apagar** o que foi decidido não fazer: apagar destrói a decisão; `[-]` a preserva, com data.
+> - **O ciclo do clique é `[ ]` → `[/]` → `[x]` → `[ ]`.** Quem define isso é o `nextStatusSymbol`. Note que aqui o `Todo` aponta para `/`, e não direto para `x` como vinha do vault de origem: sem essa mudança, o "em andamento" só seria alcançável pela paleta de comandos — e status que dá trabalho para marcar não é usado. **Se você preferir que um clique marque como feito**, troque o `nextStatusSymbol` do `Todo` de volta para `"x"`.
+> - **`availableAsCommand: true` nos quatro** — cada status vira comando na paleta, o que permite atalho de teclado.
+> - **Datas ISO, sem chave inventada para isso.** `setCreatedDate` · `setDoneDate` · `setCancelledDate` fazem o **plugin** carimbar `➕`, `✅` e `❌` — e no `taskFormat: "tasksPluginEmoji"` essas datas são **sempre `YYYY-MM-DD`**, o mesmo ISO usado no vault inteiro. Não existe uma chave de "formato de data" neste `data.json`, e por isso nenhuma foi inventada: o formato vem do `taskFormat`. Data carimbada pelo plugin é data que o LLM não erra.
+> - **`globalFilter: ""` — sem filtro global.** Todo checkbox do vault é uma tarefa. O contrário (exigir uma tag em toda tarefa) parece disciplina e vira invisibilidade: a tarefa que alguém esqueceu de taggear some das consultas.
+>
+> **Sobre o Excalidraw:** o `data.json` real do plugin tem 173 chaves de topo, a maioria cache, paletas e estado de sessão. **Não copie o arquivo completo de outro vault.** Use estas 12 chaves, ou só ajuste a pasta pela interface.
+>
+> 🚨 **E a armadilha que já quebrou um vault de verdade:** `folder` **tem que apontar para uma pasta que existe**, e `templateFilePath` **tem que apontar para um arquivo que existe — ou ficar vazio.** Num vault auditado, o template apontava para `Excalidraw/Template.excalidraw`, pasta que não existia ali, e a criação de desenho quebrava sem mensagem útil. Por isso este kit sai com `templateFilePath: ""`, `cropFolder: ""` e `annotateFolder: ""`: **vazio é seguro; caminho errado, não.** Crie a pasta `{{CANVAS}}` **antes** de ativar o plugin — ver Etapa 0 e o passo 8.1.
+>
+> `taskboneEnabled: false` é postura de segurança: o Taskbone é um serviço externo de OCR. Fica desligado.
 
 **Esqueletos vazios (`{}`)** — ❓ **schema não verificado**, configure pela interface:
 

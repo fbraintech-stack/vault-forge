@@ -1,6 +1,6 @@
 # ============================================================================
 # schema: memex-kit/entrevista
-# schema_versao: "2.0"
+# schema_versao: "3.0"
 # arquivo alvo: _kit/runs/<run_id>/01-entrevista.yaml
 # fase: F1
 # ============================================================================
@@ -161,7 +161,10 @@ sensibilidade:
 # ----------------------------------------------------------------------------
 preferencias_declaradas:
   git_desejado: boolean                    # [OBR] da P0.7
-  tarefas_externas: boolean                # [CND] E4 — true ⇒ NÃO transformar o vault em gerenciador de tarefas
+  tarefas_externas: boolean                # [CND] E4 — true ⇒ NÃO transformar o vault em gerenciador de tarefas.
+                                           #       NÃO implica remover o plugin Tasks (ESSENCIAL): o vault fica com a
+                                           #       pendência ancorada na página; o app externo, com a tarefa de execução.
+                                           #       O kit não sincroniza os dois.
   transcricao_vira_texto: boolean|null     # [CND] T1 — null se T1 não foi gatilhada
   reuniao_precisa_pauta_e_registro: boolean|null  # [CND] T2 — null se T2 não foi gatilhada
 
@@ -191,7 +194,7 @@ lastro:
 # EXEMPLO MÍNIMO VÁLIDO (caso fictício — ver EXAMPLE.md para o caso completo)
 # ----------------------------------------------------------------------------
 # schema: "memex-kit/entrevista"
-# schema_versao: "2.0"
+# schema_versao: "3.0"
 # run_id: "2026-07-26-a1"
 # imutavel_desde: "2026-07-26T14:29:40-03:00"
 # ambiente:

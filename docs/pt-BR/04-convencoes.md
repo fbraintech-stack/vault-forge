@@ -30,7 +30,7 @@ publico-alvo: agente de IA que escreve dentro de um vault Memex
 
 | Tipo | Padrão | Exemplo (fictício) |
 |---|---|---|
-| Daily | `YYYY-MM-DD.md` | `2026-03-04.md` |
+| Daily | `YYYY-MM-DD.md` — **plano, sem subpasta por ano** (ver seção 2) | `2026-03-04.md` |
 | Resumo semanal | `YYYY-W##.md` (semana ISO, 2 dígitos) | `2026-W10.md` |
 | Fonte datada | `YYYY-MM-DD - {Origem} - {Assunto} ({formato}).md` | `2026-03-04 - Reuniao de Alinhamento - Fluxo de Agendamento (transcricao).md` |
 | Reunião | `YYYY-MM-DD - {Tipo} {Participantes} ({assunto}).md` | `2026-03-04 - Alinhamento Coordenacao + Consultoria (fluxo de agendamento).md` |
@@ -45,6 +45,14 @@ publico-alvo: agente de IA que escreve dentro de um vault Memex
 ## 2. Datas
 
 - Formato único em todo o vault: **`YYYY-MM-DD`**. Em frontmatter, em nome de arquivo, em texto corrido, no log.
+
+> 🔒 **Para as dailies, esse formato é requisito funcional — não preferência estética.**
+>
+> O formato de data configurado em `daily-notes.json` deve ser **`YYYY-MM-DD`, plano, sem prefixo de pasta**. Com formato que embute pastas (`YYYY/YYYY-MM-DD`, `YYYY/MMMM/YYYY-MMM-DD`), há relato de que os comandos **`Daily notes: Open previous/next daily note` somem do Command Palette** — e como o diário é obrigatório neste kit, perder a navegação nativa entre dias não é detalhe cosmético.
+>
+> Quem quiser dailies separadas por ano em subpastas está trocando a navegação nativa por organização de pastas. **Não precisa dessa troca:** o agrupamento por ano e mês vem do `.base` de navegação temporal, sem tocar no formato. Ver `05-stack-e-plugins.md`, seção 4b.
+>
+> ❓ **Não verificado:** se o bug ainda ocorre no Obsidian 1.12.7. Relato no *Bug graveyard* do fórum oficial, sem status de resolução. A regra é conservadora.
 - Hora, quando necessária: **`HH:MM`** em 24h.
 - Semana: **ISO**, `YYYY-W##` (`##` sempre com dois dígitos: `2026-W07`, não `2026-W7`).
 - Datas relativas ("semana passada", "ontem") **nunca** entram em página-wiki — resolva para a data absoluta antes de escrever. Página é lida meses depois; "ontem" não sobrevive.

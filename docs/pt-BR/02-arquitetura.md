@@ -42,11 +42,27 @@ Estes oito existem em todo vault gerado por este kit. Se algum for cortado, o si
 | 3 | `.githooks/pre-commit` | O **veto físico** que torna o item 2 real. Sem hook, imutabilidade é só uma boa intenção. |
 | 4 | `index.md` | O **catálogo**. O LLM lê o índice antes de toda `*query`; sem ele, varre o vault inteiro ou responde de memória. |
 | 5 | `log.md` | A **memória append-only**. Torna o sistema auditável e alimenta o resumo semanal. |
-| 6 | `07-Diario/` + template `Daily.md` com a seção `## 📥 Inbox rápido` | O **alvo da captura passiva**. Sem daily, tudo que é dito no chat evapora. |
+| 6 | `07-Diario/` + template `Daily.md` (com `## 📥 Inbox rápido`, `## ✅ O que fiz`, `## 🧭 Decisões`, `## ⏭️ Pendências / próximo passo`, `## 🔗 Páginas tocadas`) | A **camada de diário**. É o alvo da captura passiva **e** o lugar onde o trabalho do dia vira registro consultável e a pendência vira coisa visível. Ver §3.1. |
 | 7 | `00-Sistema/Templates/` com no mínimo `Fonte.md`, `Daily.md` e os tipos de entidade do domínio | Garante frontmatter consistente — sem isso os painéis não enxergam as páginas. |
 | 8 | As operações `*ingest`, `*query`, `*salva`, `*processa-inbox`, `*lint` | O motor. Definidas em `03-operacoes.md`. |
 
 **Tudo o mais é camada de valor incremental** — poderosa, mas adicionável depois: painéis, canvas, inbox de demandas, reuniões, resumo semanal, kanban.
+
+### 3.1 Por que a camada de diário é núcleo, e não uma preferência
+
+Um vault não existe só para **não perder dado**. Ele existe para três coisas: **organizar o projeto**, **pesquisar o que já se sabe** e **saber o que precisa ser feito e o que ficou pendente**. As duas primeiras são atendidas pela wiki, pela zona imutável de fontes e pelo `index.md`. A terceira não é atendida por nenhuma delas — é atendida pelo diário.
+
+Três funções, nenhuma substituível:
+
+| Função | O que o diário resolve | O que acontece sem ele |
+|---|---|---|
+| **Continuidade** | Retomar de onde parou. A sessão seguinte lê o último daily e sabe em que ponto o trabalho estava. | Cada sessão recomeça do zero e reconstrói contexto por adivinhação. |
+| **Rastreabilidade** | Registrar *o que foi feito* e *o que foi decidido* no dia em que aconteceu, com link para as páginas tocadas. | O vault mostra o estado final e não mostra o caminho. Ninguém consegue responder "por que isso ficou assim?". |
+| **Pendência visível** | O que ficou por fazer vira uma tarefa consultável (`- [ ] … 📅 YYYY-MM-DD`), não um parágrafo solto no meio de uma página. | O vault guarda **o que se sabe** mas não sabe **o que falta**. Pendência vira memória do humano — e memória do humano é onde o trabalho morre. |
+
+Por isso a camada de diário fica ao lado da zona imutável de fontes, da wiki e do schema: são os quatro pilares. Cortar o diário não deixa o vault menor, deixa o vault **cego para o próprio trabalho em aberto**.
+
+**Consequência para quem gera o vault:** o diário **não é derivado da entrevista**. Ninguém pergunta se a pessoa quer um diário — pelo mesmo motivo que ninguém pergunta se ela quer o `index.md`. A entrevista descobre **o que precisa estar no diário** (que seções fazem sentido no domínio dela) e **com que ritmo** o registro acontece. A existência não está em jogo. Isso vale inclusive no vault mínimo.
 
 ---
 
@@ -81,8 +97,8 @@ Legenda: 🔒 núcleo (nome canônico) · ⚙️ parametrizável (o conceito fic
     ├── 06-Fontes-Raw/                🔒 ⚠️ IMUTÁVEL
     │   ├── {subcategorias}           ⚙️ ex.: Docs / Transcricoes / Artigos / Aprendizado
     │   └── _assets/                  🔒 imagens baixadas localmente
-    ├── 07-Diario/                    🔒
-    │   ├── YYYY-MM-DD.md             🔒 daily notes
+    ├── 07-Diario/                    🔒 camada de diário — núcleo, nunca derivada da entrevista
+    │   ├── YYYY-MM-DD.md             🔒 registro do dia: feito · decidido · pendente · páginas tocadas
     │   └── Resumos/                  ➕ YYYY-W##.md gerados por script
     ├── 08-Canvas/                    ➕ visão espacial do grafo
     ├── 09-Panoramas/                 ➕ dashboards declarativos (.base)
@@ -111,7 +127,7 @@ Use esta tabela para decidir se a camada entra e com que nome.
 | `03-` e `04-` | **As frentes de trabalho.** Aqui o vault vira específico. Regra genérica: *uma camada numerada por frente de entrega, com subpastas por tipo de artefato.* | 🔴 | *"Quais são suas frentes de entrega? Que tipos de artefato cada uma produz?"* |
 | `05-Conhecimento/` | Separa conhecimento **atemporal** (conceitos, metodologias) de conhecimento **situado** (o que aconteceu neste projeto). Sem isso, aprendizado transferível fica preso ao caso. | 🔒 | *"Que domínios teóricos você quer acumular independente do cliente?"* |
 | `06-Fontes-Raw/` | O **ground truth**. Imutabilidade é o que dá valor probatório. | 🔒 | *"Que tipos de fonte você recebe? (documentos, transcrições, artigos, material de curso)"* |
-| `07-Diario/` | **Memória de curto prazo** — onde a captura passiva cai. `Resumos/` é a agregação semanal. | 🔒 | — |
+| `07-Diario/` | **Camada de diário.** Continuidade (retomar de onde parou), rastreabilidade (o que foi feito e decidido, com data) e — a função que nenhuma outra camada cobre — **pendência visível**: o que ficou por fazer vira tarefa consultável em vez de texto solto. Também é onde a captura passiva cai. `Resumos/` é a agregação semanal (➕). Ver §3.1. | 🔒 | Nunca *"você quer um diário?"*. Só *"o que precisa estar no registro do seu dia, e com que ritmo?"* |
 | `08-Canvas/` | Visão espacial do grafo. Serve para o humano **ver** a estrutura. | ➕ | *"Você quer mapas visuais? (mapa organizacional, pipeline, roadmap)"* |
 | `09-Panoramas/` | **Dashboards declarativos.** É o que faz o frontmatter valer a pena: sem painéis, `type:` e `status:` são metadados mortos. | ➕ | *"Quais visões você quer consultar toda semana?"* |
 | `10-Contrato-e-Metas/` | Ancoragem econômica. Permite ao LLM responder *"isso está no escopo?"*. | ➕ | *"Existe um contrato/escopo formal que delimita o trabalho?"* |
@@ -129,7 +145,7 @@ Não gere tudo no dia 1. Ordem que minimiza abandono:
 
 | Fase | O que adicionar | Gatilho |
 |---|---|---|
-| **0 — MVP** | Os 8 itens do núcleo (§3) | Sempre |
+| **0 — MVP** | Os 8 itens do núcleo (§3) — **incluindo `07-Diario/` e o template `Daily.md`**, que entram no dia 1 mesmo no vault mínimo | Sempre |
 | **1** | `12-Reunioes/` + convenção dupla com transcrições | Primeira reunião com transcrição |
 | **2** | `09-Panoramas/` (2 ou 3 painéis, não 11) | ~30 páginas — quando o índice começa a ficar longo |
 | **3** | `11-Inbox-Demandas/` | Primeiro pedido externo que precisou de triagem |
@@ -240,6 +256,7 @@ Motivos:
 Antes de dar a estrutura por pronta:
 
 - [ ] Os 8 itens do núcleo existem
+- [ ] `07-Diario/` existe e o `Daily.md` tem as seções de **feito · decisões · pendências · páginas tocadas** (a de pendências com sintaxe de tarefa)
 - [ ] Nomes das camadas 🔴/⚙️ foram confirmados por escrito com o usuário
 - [ ] O hook de pre-commit está instalado e foi **testado na mão** (tentativa de modificar uma fonte é bloqueada)
 - [ ] O mapa tipo→pasta está no `AGENTS.md` e cobre todos os templates criados

@@ -1,5 +1,5 @@
 schema: "memex-kit/run"
-schema_versao: "2.0"
+schema_versao: "3.0"
 
 run_id: "2026-07-26-a1"
 origem_run: null
@@ -12,8 +12,16 @@ ultima_atividade_em: "2026-07-26T14:41:02-03:00"
 ttl_suspensao_dias: 7
 expira_em: null
 
+cobertura_dispensada_por: null
+
+scaffold:
+  executado_em: null
+  executado_por: null
+  arvore_sha256: null
+  run_somente_leitura: false
+
 orcamento:
-  descoberta_teto: 18
+  descoberta_teto: 12
   ajuste_teto_por_rodada: 2
   ajuste_teto_total: 6
 

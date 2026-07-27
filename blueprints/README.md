@@ -75,7 +75,13 @@ SE é "pode ser útil um dia"                             → NÃO ENTRA, nem em
 
 "Está no blueprint do arquétipo" **não é** uma das condições.
 
-A camada obrigatória, e só ela, entra sempre: `00-Sistema/`, `00-Sistema/Templates/`, `00-Sistema/types.yaml`, `06-Fontes-Raw/`, `AGENTS.md`, `index.md`, `log.md`.
+A camada obrigatória, e só ela, entra sempre: `00-Sistema/`, `00-Sistema/Templates/`, `00-Sistema/types.yaml`, `06-Fontes-Raw/`, `07-Diario/` (+ o tipo `daily` e o template `Daily`), `AGENTS.md`, `index.md`, `log.md`.
+
+**O que é comum aos 9 arquétipos, sem exceção:** a zona imutável de fontes (`06-Fontes-Raw/`, path fixo), o schema (`00-Sistema/`), o catálogo e o log (`index.md`, `log.md`) e **a camada de diário (`07-Diario/`, `R-OBR-08`)**.
+
+O diário entra em todos os blueprints, inclusive no vault mínimo do arquétipo E, e **não é derivado da entrevista** — ninguém pergunta se a pessoa quer um diário. Um vault não serve só para não perder dado: serve para organizar o projeto, pesquisar e **saber o que precisa ser feito e o que ficou pendente**. A wiki e a zona de fontes cobrem as duas primeiras funções; a terceira só o diário cobre. Sem ele, o vault guarda o que se sabe mas não sabe o que falta.
+
+O que **varia por arquétipo** é o *conteúdo* e a *cadência* do registro (seção 6 de cada blueprint) — nunca a existência da camada.
 
 O path da zona imutável é **fixo em `06-Fontes-Raw/`** em todos os arquétipos. Só o `rotulo` exibido ao humano e as subpastas variam.
 
@@ -99,7 +105,13 @@ O path da zona imutável é **fixo em `06-Fontes-Raw/`** em todos os arquétipos
 
 **Default seguro:** se o arquétipo continuar indefinido após P0.1 e a pergunta de desempate, roteie para **E** com `modo: minimo` (M5).
 
-**Regra dos tetos:** `nivel_tecnico: iniciante` ⇒ **máximo 4 plugins**, cortando de baixo para cima na ordem `templater → bases → calendar → obsidian-git → quickadd → kanban → tasks → excalidraw → spaced-repetition`. Este limite **prevalece** sobre o teto do arquétipo (C-P06).
+**Regra dos tetos:** `nivel_tecnico: iniciante` ⇒ **máximo 4 plugins**, cortando de baixo para cima na ordem `templater → bases → obsidian-git → tasks → excalidraw → quickadd → calendar → kanban → spaced-repetition`. Este limite **prevalece** sobre o teto do arquétipo (C-P06).
+
+> **A ordem mudou em 26/07/2026, e o motivo importa.** `tasks` e `excalidraw` subiram porque passaram a **ESSENCIAIS** no stack de referência (ver [`docs/pt-BR/05-stack-e-plugins.md`](../docs/pt-BR/05-stack-e-plugins.md), seção 3.5). Antes eles eram os primeiros a cair no corte, o que contradizia a própria classificação do kit. A ordem agora segue a régua: **essenciais primeiro, recomendados depois, opcionais e desaconselhados por último** — `calendar` desceu pelo mesmo critério, já que está marcado EVITAR (abandonado desde 06/2024).
+
+> **Teto de arquétipo não é veredito de stack.** As tabelas de "Plugins típicos" de cada arquétipo são **recorte sob teto**, não classificação. Um arquétipo pode legitimamente sair sem `tasks` ou sem `excalidraw` — mas a exclusão precisa ser **registrada em `excluidos[]`** com motivo real: `fora_do_teto` (não coube) ou `pedido_sem_rotina` (a pessoa já resolve aquilo fora do vault, ex.: Todoist). **Nunca "por ser opcional"** — desde 26/07/2026 nenhum dos dois é opcional.
+
+> ⚠️ **Se `excalidraw` entrar, a pasta de destino tem que entrar junto.** O plugin grava os desenhos numa pasta declarada na config, e **pasta inexistente quebra a criação de desenho em silêncio** (armadilha A9 de `docs/pt-BR/08-armadilhas.md`). Num arquétipo que não tem `08-Canvas/` na árvore, ou a pasta entra no contrato junto com o plugin, ou o plugin não entra — as duas coisas são o mesmo componente.
 
 ---
 
@@ -159,7 +171,7 @@ Os nove arquivos têm a **mesma ordem de seções**, para serem comparáveis lad
 | 4 | As perguntas do ramo | Achar pergunta pulada ⇒ **VETO-1** se a cobertura falhou |
 | 5 | Transversais que disparam | Achar T1/T2/T3 não feita quando gatilhada |
 | 6 | A estrutura resultante (árvore, tipos, plugins, operações) | Comparar com `02-contrato.yaml` |
-| 7 | Cadência típica | Conferir daily/weekly e gatilho contra P0.5 |
+| 7 | Cadência típica | Conferir o **ritmo e o conteúdo** do diário contra P0.5 e contra o ramo. A **existência** de `07-Diario/` não se confere aqui: é núcleo (`R-OBR-08`), confere-se na camada obrigatória |
 | 8 | Tetos | Conferir contagem de 1º nível e de plugins |
 | 9 | O que NÃO incluir | Conferir se `excluidos[]` está completo e classificado |
 | 10 | Riscos específicos | Antecipar o modo de falha deste perfil |
@@ -182,6 +194,8 @@ Todo item de `excluidos[]` é **apresentado na confirmação** (`apresentar_na_c
 - [ ] Todo tipo tem exatamente uma pasta (C-P03); toda pasta wiki/inbox/diario tem tipo ou seed (C-P04).
 - [ ] Contagem de 1º nível dentro do **teto** do arquétipo; plugins dentro do teto (4 se iniciante).
 - [ ] `06-Fontes-Raw/` presente, com esse path exato.
+- [ ] `07-Diario/` presente com `origem.tipo: obrigatorio` e `zona: diario`; tipo `daily` no manifesto; template `Daily.md` + `Daily.agent.md` com as seções **o que fiz · decisões · pendências (tarefa com data) · páginas tocadas**.
+- [ ] `07-Diario/` **não** aparece em `excluidos[]` (diário em `excluidos[]` é erro de derivação, não escolha do humano).
 - [ ] Sem git ⇒ `zonas.imutavel.enforcement: convencao`, e o `AGENTS.md` diz **com essas palavras** que a imutabilidade é convenção não verificada.
 - [ ] `dado_sensivel: true` ⇒ `git.repositorio ∈ {privado, nenhum}` (C-P07 / VETO-16).
 - [ ] `excluidos[]` completo, classificado e marcado para apresentação.

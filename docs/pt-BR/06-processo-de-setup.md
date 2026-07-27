@@ -143,7 +143,7 @@ um arquivo existente, o run aborta antes de escrever qualquer byte.
 | `campos_obrigatorios_por_tipo` | Sem isso não existe `types.yaml`, logo não existe lint, logo VETO-4 e o gate de schema nascem inexecutáveis |
 | `raw_nome_canonico` | É o caminho que o hook de imutabilidade protege. Sem ele, o veto não é gerável |
 | `artefatos_imutaveis[]` × `artefatos_que_amadurecem[]` | Zona é propriedade **do artefato**, nunca do tema (ver §5) |
-| `cadencia` (diária / semanal / eventual) | Define se existe pasta de diário e se há resumo periódico |
+| `cadencia` (diária / semanal / eventual) | Define o **ritmo** do diário (por dia de calendário × por sessão de trabalho) e se há resumo periódico. **Não** define se a pasta de diário existe: `07-Diario/` é núcleo e entra sempre |
 | `idioma` | Trava o idioma de templates e mensagens |
 | `sync` (git remoto sim/não + URL + provedor) | Define se hooks e auto-commit fazem sentido |
 | `dado_sensivel` (booleano) + `sync_nuvem_permitido` | Insumo de VETO-16 |

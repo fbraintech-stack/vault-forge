@@ -39,8 +39,9 @@ entregam a árvore de pastas de outra pessoa. Você instala doze pastas, usa tr�
 no dia 12.
 
 Aqui, **nada é copiado**. O agente conduz uma entrevista adaptativa — cada resposta decide
-a próxima pergunta — e a estrutura é *derivada* do seu uso real. Se você não tem fonte,
-decisão e cadência, ele te entrega três pastas e diz por quê.
+a próxima pergunta — e a estrutura é *derivada* do que você faz. As perguntas são sobre
+**propósito e uso**, nunca sobre o que você já perdeu: quem monta o primeiro vault não tem
+histórico de perda, e forçar esse diagnóstico só produz resposta inventada — que vira pasta errada.
 
 | | Template comum | vault-forge |
 |---|---|---|
@@ -65,21 +66,29 @@ Abra o Claude Code (ou qualquer agente que leia `AGENTS.md`) na pasta e diga:
 Leia o AGENTS.md e monte meu vault.
 ```
 
-O agente vai te entrevistar. Responda com honestidade — inclusive quando a resposta for
-"eu não faço isso". A entrevista tem teto de 18 perguntas e para sozinha quando satura.
+O agente vai te entrevistar sobre **para que o projeto existe e o que você precisa que o vault te
+devolva** — não sobre o que já deu errado. Responda com honestidade, inclusive quando a resposta for
+"eu não faço isso". São no máximo 12 perguntas, e cada uma existe porque muda alguma coisa na
+estrutura final.
 
 No fim, ele mostra a configuração proposta **amarrada ao que você disse** e espera aprovação
 explícita. Só depois disso um único arquivo é criado.
 
 ---
 
-## As três camadas
+## As quatro camadas
 
 | Camada | Papel | Quem escreve | Mutabilidade |
 |---|---|---|---|
 | **Fontes brutas** | A verdade de origem | Você deposita | **Imutável** — protegida por git hook |
 | **Wiki** | Conhecimento curado e interligado | O agente de IA | Reescrita livremente |
 | **Schema** | As regras de operação | Vocês dois | Coevolução |
+| **Diário** | O registro do trabalho: o que foi feito, o que foi decidido e **o que ficou pendente** | Vocês dois | Append durante o dia |
+
+As quatro entram em **todo** vault gerado, inclusive no mínimo. O diário em especial não é opcional
+nem é perguntado na entrevista: um vault não serve só para não perder dado — serve para organizar o
+projeto, pesquisar e saber o que falta. Sem diário, o vault guarda o que se sabe mas não sabe o que
+falta fazer.
 
 **Regra de ouro:** quando fonte e wiki divergem, atualiza-se a **wiki**, registrando a divergência.
 A fonte é o que foi dito — não o que deveria ter sido dito.

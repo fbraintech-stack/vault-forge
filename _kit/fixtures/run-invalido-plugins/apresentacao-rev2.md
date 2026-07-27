@@ -13,7 +13,8 @@ Fechei a leitura. Antes de criar qualquer coisa, olha o que eu entendi e o que e
 
 ## Como a gente vai saber que deu certo
 
-- Em 14 dias após a montagem da estrutura: perguntar ao vault 'o que combinamos sobre o funil' devolve resposta com link para a fonte — em menos de 2 minutos.
+- Em 14 dias após a montagem da estrutura: abrir o vault na segunda de manhã e ver, numa tela, o que ficou em aberto da semana anterior — em menos de 1 minuto até a lista.
+- Em 14 dias após a montagem da estrutura: perguntar ao vault quem cuida do quê em cada uma das três empresas e receber resposta com link — em resposta correta na primeira tentativa.
 
 *(É isso que eu vou usar pra dizer se o vault está funcionando ou se a gente precisa mexer.)*
 
@@ -37,7 +38,7 @@ Fechei a leitura. Antes de criar qualquer coisa, olha o que eu entendi e o que e
   Transcricoes/
   Docs-Cliente/
   Diversos/
-07-Diario/                     "Meu dia de trabalho pra eles é…"
+07-Diario/                     o que você fez e o que ficou pendente
   Resumos/
 10-Contrato-e-Metas/           "mais 5% do que faturar dos produtos…"
 11-Inbox-Demandas/             "A Marina manda demanda que é praticamente…"
@@ -52,8 +53,8 @@ Fechei a leitura. Antes de criar qualquer coisa, olha o que eu entendi e o que e
 | 02-Pessoas/ | "Marina, que é a head, o Bruno e a Clara" |
 | 03-Operacoes/ | "automação interna" |
 | 03-Operacoes/Processos/ | "mapeamento de processo" |
-| 03-Operacoes/Gargalos/ | "lista de onde trava" |
-| 03-Operacoes/Automacoes/ | "as automações que eu construo" |
+| 03-Operacoes/Gargalos/ | "aponto onde trava" |
+| 03-Operacoes/Automacoes/ | "construo as automações" |
 | 04-Marketing-e-Lancamentos/ | "os lançamentos de produto digital" |
 | 04-Marketing-e-Lancamentos/Produtos/ | "a definição do produto" |
 | 04-Marketing-e-Lancamentos/Lancamentos/ | "o plano do lançamento" |
@@ -62,12 +63,10 @@ Fechei a leitura. Antes de criar qualquer coisa, olha o que eu entendi e o que e
 | 06-Fontes-Raw/Transcricoes/ | "call gravada com a Marina" |
 | 06-Fontes-Raw/Docs-Cliente/ | "ela manda documento e planilha no Drive" |
 | 06-Fontes-Raw/Diversos/ | "de vez em quando um artigo que eu mesmo garimpo" |
-| 07-Diario/ | "Meu dia de trabalho pra eles é segunda, o dia todo" |
 | 10-Contrato-e-Metas/ | "mais 5% do que faturar dos produtos digitais que eu ajudar a montar" |
 | 11-Inbox-Demandas/ | "A Marina manda demanda que é praticamente ordem" |
 | 12-Reunioes/ | "Eu preparo pauta antes e depois preciso do que ficou decidido" |
 | recurso do Obsidian "obsidian-git" | "quero sim que fique num repositório com histórico" |
-| comando capture_passiva | "Fica no WhatsApp, quando fica" |
 | o ritmo (quando eu volto a falar com você) | "Meu dia de trabalho pra eles é segunda, o dia todo" |
 | salvar cada versão com histórico | "quero sim que fique num repositório com histórico" |
 
@@ -89,7 +88,6 @@ Você não pediu estas peças diretamente — elas nascem de outra que você ped
 | tipo de página "lancamento" | a pasta 04-Marketing-e-Lancamentos/Lancamentos/ |
 | tipo de página "funil" | a pasta 04-Marketing-e-Lancamentos/Funis/ |
 | tipo de página "conceito" | a pasta 05-Conhecimento/ |
-| tipo de página "daily" | a pasta 07-Diario/ |
 | tipo de página "resumo-semana" | o resumo periódico |
 | tipo de página "meta" | a pasta 10-Contrato-e-Metas/ |
 | tipo de página "demanda" | a pasta 11-Inbox-Demandas/ |
@@ -97,7 +95,10 @@ Você não pediu estas peças diretamente — elas nascem de outra que você ped
 | recurso do Obsidian "templater-obsidian" | os tipos de página |
 | recurso do Obsidian "bases" | os tipos de página |
 | recurso do Obsidian "calendar" | a pasta 07-Diario/ |
+| recurso do Obsidian "quickadd" | os tipos de página |
+| recurso do Obsidian "obsidian-kanban" | a pasta 11-Inbox-Demandas/ |
 | comando *new | os tipos de página |
+| comando capture_passiva | tipos[daily].secoes_do_corpo |
 | comando *salva | o comando capture_passiva |
 | comando *processa-inbox | o comando capture_passiva |
 | comando *triar | a pasta 11-Inbox-Demandas/ |
@@ -105,7 +106,7 @@ Você não pediu estas peças diretamente — elas nascem de outra que você ped
 
 ### A base do sistema
 
-Entra sempre, em qualquer vault, porque é o que faz o resto funcionar: 00-Sistema/, 00-Sistema/Templates/, 06-Fontes-Raw/, tipo de página "fonte", comando *ingest, comando *query, comando *lint.
+Entra sempre, em qualquer vault, porque é o que faz o resto funcionar: 00-Sistema/, 00-Sistema/Templates/, 06-Fontes-Raw/, 07-Diario/, tipo de página "fonte", tipo de página "daily", comando *ingest, comando *query, comando *lint.
 
 ## O que vai ser automático
 
@@ -113,16 +114,14 @@ Entra sempre, em qualquer vault, porque é o que faz o resto funcionar: 00-Siste
 - *query: eu abro o índice, leio as páginas relevantes, respondo dizendo de onde tirei, guardo a resposta se ela for valiosa e anoto no histórico.
 - *lint: eu procuro contradições, procuro páginas soltas, confiro a fichinha do topo das notas, procuro informação velha e anoto o que achei no histórico.
 - *new: eu confiro o tipo da página, aplico o modelo pronto e atualizo o índice.
-- capture_passiva: eu percebo a decisão no meio da conversa e anoto na caixa de entrada do dia.
-- *salva: eu descubro que tipo de coisa é, escolho a pasta certa, aplico o modelo pronto, atualizo o índice, anoto no histórico e te confirmo em uma frase.
+- capture_passiva: eu percebo a decisão no meio da conversa, criar daily se ausente e anoto na caixa de entrada do dia.
+- *salva: eu descubro que tipo de coisa é, escolho a pasta certa, criar daily se ausente, aplico o modelo pronto, atualizo o índice, anoto no histórico e te confirmo em uma frase.
 - *processa-inbox: eu leio a caixa de entrada do dia, classifico item por item, te mostro o plano antes de executar, executo, marco como processado e anoto no histórico.
 - *triar: eu classifico o peso do pedido, decido aceitar, negociar, rejeitar ou enfileirar, registro a decisão e anoto no histórico.
 - *resumo-semana: eu leio o histórico da semana, monto o resumo e guardo na pasta de resumos.
 
 ## O que eu deixei DE FORA de propósito
 
-- plugin quickadd — teto de 4 recursos para quem está começando no Obsidian.
-- plugin kanban — você pediu pra tirar: 'tira o kanban, não vou usar board'.
 - pasta Ideias/ — você levantou e depois disse que nunca fez isso — fica pronto pra ligar quando virar rotina.
 - 08-Canvas/ — você não mencionou desenhar mapa ou diagrama.
 - 09-Panoramas/ — melhor criar depois que houver massa de páginas para os painéis mostrarem algo.
@@ -135,7 +134,7 @@ Entra sempre, em qualquer vault, porque é o que faz o resto funcionar: 00-Siste
 
 - Confirmar se o resumo semanal deve rodar domingo à noite ou segunda de manhã antes da call — fica com Alex, até 2026-08-09.
 
-**Números:** 11 pastas de primeiro nível (22 no total, contando as subpastas), 15 tipos de página, 4 recursos do Obsidian. Dá pra criar em 1 minuto.
+**Números:** 11 pastas de primeiro nível (22 no total, contando as subpastas), 15 tipos de página, 6 recursos do Obsidian. Dá pra criar em 1 minuto.
 
 *Uma observação: são 11 pastas no primeiro nível e eu costumo recomendar até 8. Não é erro, mas se quiser eu corto as menos usadas.*
 

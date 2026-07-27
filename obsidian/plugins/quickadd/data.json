@@ -5,48 +5,96 @@
       "name": "Nova Demanda (Inbox)",
       "type": "Template",
       "templatePath": "{{TEMPLATES}}/Demanda.md",
-      "fileNameFormat": { "enabled": true, "format": "{{DATE:YYYY-MM-DD}} - {{VALUE:Titulo da demanda}}" },
-      "folder": { "enabled": true, "folders": ["{{INBOX}}"], "chooseWhenCreatingNote": false, "createInSameFolderAsActiveFile": false, "chooseFromSubfolders": false },
+      "fileNameFormat": {
+        "enabled": true,
+        "format": "{{DATE:YYYY-MM-DD}} - {{VALUE:Titulo da demanda}}"
+      },
+      "folder": {
+        "enabled": true,
+        "folders": [
+          "{{INBOX}}"
+        ],
+        "chooseWhenCreatingNote": false,
+        "createInSameFolderAsActiveFile": false,
+        "chooseFromSubfolders": false
+      },
       "appendLink": false,
       "openFile": true,
       "fileExistsMode": "Increment the file name",
-      "setFileExistsBehavior": false
+      "setFileExistsBehavior": false,
+      "command": true
     },
     {
       "id": "qa-reuniao",
       "name": "Nova Reuniao",
       "type": "Template",
       "templatePath": "{{TEMPLATES}}/Reuniao.md",
-      "fileNameFormat": { "enabled": true, "format": "{{DATE:YYYY-MM-DD}} - {{VALUE:Assunto da reuniao}}" },
-      "folder": { "enabled": true, "folders": ["{{REUNIOES}}"], "chooseWhenCreatingNote": false, "createInSameFolderAsActiveFile": false, "chooseFromSubfolders": false },
+      "fileNameFormat": {
+        "enabled": true,
+        "format": "{{DATE:YYYY-MM-DD}} - {{VALUE:Assunto da reuniao}}"
+      },
+      "folder": {
+        "enabled": true,
+        "folders": [
+          "{{REUNIOES}}"
+        ],
+        "chooseWhenCreatingNote": false,
+        "createInSameFolderAsActiveFile": false,
+        "chooseFromSubfolders": false
+      },
       "appendLink": false,
       "openFile": true,
       "fileExistsMode": "Increment the file name",
-      "setFileExistsBehavior": false
+      "setFileExistsBehavior": false,
+      "command": true
     },
     {
       "id": "qa-processo",
       "name": "Novo Processo",
       "type": "Template",
       "templatePath": "{{TEMPLATES}}/Processo.md",
-      "fileNameFormat": { "enabled": true, "format": "Processo - {{VALUE:Nome do processo}}" },
-      "folder": { "enabled": true, "folders": ["{{DOMINIO_1}}/Processos"], "chooseWhenCreatingNote": false, "createInSameFolderAsActiveFile": false, "chooseFromSubfolders": false },
+      "fileNameFormat": {
+        "enabled": true,
+        "format": "Processo - {{VALUE:Nome do processo}}"
+      },
+      "folder": {
+        "enabled": true,
+        "folders": [
+          "{{DOMINIO_1}}/Processos"
+        ],
+        "chooseWhenCreatingNote": false,
+        "createInSameFolderAsActiveFile": false,
+        "chooseFromSubfolders": false
+      },
       "appendLink": false,
       "openFile": true,
       "fileExistsMode": "Increment the file name",
-      "setFileExistsBehavior": false
+      "setFileExistsBehavior": false,
+      "command": true
     },
     {
       "id": "qa-conceito",
       "name": "Novo Conceito",
       "type": "Template",
       "templatePath": "{{TEMPLATES}}/Conceito.md",
-      "fileNameFormat": { "enabled": true, "format": "{{VALUE:Nome do conceito}}" },
-      "folder": { "enabled": true, "folders": ["{{CONHECIMENTO}}"], "chooseWhenCreatingNote": false, "createInSameFolderAsActiveFile": false, "chooseFromSubfolders": false },
+      "fileNameFormat": {
+        "enabled": true,
+        "format": "{{VALUE:Nome do conceito}}"
+      },
+      "folder": {
+        "enabled": true,
+        "folders": [
+          "{{CONHECIMENTO}}"
+        ],
+        "chooseWhenCreatingNote": false,
+        "createInSameFolderAsActiveFile": false,
+        "chooseFromSubfolders": false
+      },
       "appendLink": false,
       "openFile": true,
       "fileExistsMode": "Increment the file name",
-      "setFileExistsBehavior": false
+      "setFileExistsBehavior": false,
+      "command": true
     }
   ],
   "inputPrompt": "single-line",

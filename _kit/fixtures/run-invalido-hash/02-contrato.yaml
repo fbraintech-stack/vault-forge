@@ -1,10 +1,10 @@
 schema: "memex-kit/contrato"
-schema_versao: "2.0"
+schema_versao: "3.0"
 run_id: "2026-07-26-a1"
 revisao: 2
 gerado_de: "01-entrevista.yaml"
-gerado_de_sha256: "sha256:f55ee38162f11213282de5405b960dddb28697bdbce23d154748cf696be44b1e"
-regras_versao: "kit-regras-v2.0"
+gerado_de_sha256: "sha256:afce1ef98093248a1a100f87dbe32d484fa5820f33f01368a1308a35c3dd1764"
+regras_versao: "kit-regras-v3.1"
 modo: completo
 
 vault:
@@ -41,8 +41,8 @@ pastas:
     origem:
       tipo: humano
       regra: "R-PASTA-01"
-      pergunta_id: "P0.6"
-      transcricao_n: 6
+      pergunta_id: "P4"
+      transcricao_n: 4
       citacao: "Instituto Aurora, Aurora Centro Integrado e Aurora Livre são as empresas"
   - path: "02-Pessoas/"
     zona: wiki
@@ -51,8 +51,8 @@ pastas:
     origem:
       tipo: humano
       regra: "R-PASTA-02"
-      pergunta_id: "P0.6"
-      transcricao_n: 6
+      pergunta_id: "P4"
+      transcricao_n: 4
       citacao: "Marina, que é a head, o Bruno e a Clara"
   - path: "03-Operacoes/"
     zona: wiki
@@ -61,8 +61,8 @@ pastas:
     origem:
       tipo: humano
       regra: "R-PASTA-03"
-      pergunta_id: "A4"
-      transcricao_n: 13
+      pergunta_id: "P2"
+      transcricao_n: 2
       citacao: "automação interna"
   - path: "03-Operacoes/Processos/"
     zona: wiki
@@ -71,8 +71,8 @@ pastas:
     origem:
       tipo: humano
       regra: "R-PASTA-03"
-      pergunta_id: "A4b"
-      transcricao_n: 14
+      pergunta_id: "P2"
+      transcricao_n: 2
       citacao: "mapeamento de processo"
   - path: "03-Operacoes/Gargalos/"
     zona: wiki
@@ -81,9 +81,9 @@ pastas:
     origem:
       tipo: humano
       regra: "R-PASTA-03"
-      pergunta_id: "A4b"
-      transcricao_n: 14
-      citacao: "lista de onde trava"
+      pergunta_id: "P2"
+      transcricao_n: 2
+      citacao: "aponto onde trava"
   - path: "03-Operacoes/Automacoes/"
     zona: wiki
     container: false
@@ -91,9 +91,9 @@ pastas:
     origem:
       tipo: humano
       regra: "R-PASTA-03"
-      pergunta_id: "A4b"
-      transcricao_n: 14
-      citacao: "as automações que eu construo"
+      pergunta_id: "P2"
+      transcricao_n: 2
+      citacao: "construo as automações"
   - path: "04-Marketing-e-Lancamentos/"
     zona: wiki
     container: true
@@ -101,8 +101,8 @@ pastas:
     origem:
       tipo: humano
       regra: "R-PASTA-04"
-      pergunta_id: "A4"
-      transcricao_n: 13
+      pergunta_id: "P2"
+      transcricao_n: 2
       citacao: "os lançamentos de produto digital"
   - path: "04-Marketing-e-Lancamentos/Produtos/"
     zona: wiki
@@ -111,8 +111,8 @@ pastas:
     origem:
       tipo: humano
       regra: "R-PASTA-04"
-      pergunta_id: "A4b"
-      transcricao_n: 15
+      pergunta_id: "P2"
+      transcricao_n: 2
       citacao: "a definição do produto"
   - path: "04-Marketing-e-Lancamentos/Lancamentos/"
     zona: wiki
@@ -121,8 +121,8 @@ pastas:
     origem:
       tipo: humano
       regra: "R-PASTA-04"
-      pergunta_id: "A4b"
-      transcricao_n: 15
+      pergunta_id: "P2"
+      transcricao_n: 2
       citacao: "o plano do lançamento"
   - path: "04-Marketing-e-Lancamentos/Funis/"
     zona: wiki
@@ -131,8 +131,8 @@ pastas:
     origem:
       tipo: humano
       regra: "R-PASTA-04"
-      pergunta_id: "A4b"
-      transcricao_n: 15
+      pergunta_id: "P2"
+      transcricao_n: 2
       citacao: "o desenho do funil"
   - path: "05-Conhecimento/"
     zona: wiki
@@ -141,8 +141,8 @@ pastas:
     origem:
       tipo: humano
       regra: "R-PASTA-05"
-      pergunta_id: "P0.4"
-      transcricao_n: 4
+      pergunta_id: "P3"
+      transcricao_n: 3
       citacao: "eu preciso reler coisa de IA e automação que eu estudei"
   - path: "06-Fontes-Raw/"
     zona: imutavel
@@ -155,8 +155,8 @@ pastas:
     origem:
       tipo: humano
       regra: "R-RAW-01"
-      pergunta_id: "P0.3"
-      transcricao_n: 3
+      pergunta_id: "P2"
+      transcricao_n: 2
       citacao: "call gravada com a Marina"
   - path: "06-Fontes-Raw/Docs-Cliente/"
     zona: imutavel
@@ -165,8 +165,8 @@ pastas:
     origem:
       tipo: humano
       regra: "R-RAW-01"
-      pergunta_id: "P0.3"
-      transcricao_n: 3
+      pergunta_id: "P2"
+      transcricao_n: 2
       citacao: "ela manda documento e planilha no Drive"
   - path: "06-Fontes-Raw/Diversos/"
     zona: imutavel
@@ -175,19 +175,13 @@ pastas:
     origem:
       tipo: humano
       regra: "R-RAW-01"
-      pergunta_id: "P0.3"
-      transcricao_n: 3
+      pergunta_id: "P2"
+      transcricao_n: 2
       citacao: "de vez em quando um artigo que eu mesmo garimpo"
   - path: "07-Diario/"
     zona: diario
     container: false
-    confianca: alta
-    origem:
-      tipo: humano
-      regra: "R-PASTA-07"
-      pergunta_id: "P0.5"
-      transcricao_n: 5
-      citacao: "Meu dia de trabalho pra eles é segunda, o dia todo"
+    origem: {tipo: obrigatorio, regra: "R-OBR-08"}
   - path: "07-Diario/Resumos/"
     zona: diario
     container: false
@@ -326,7 +320,12 @@ tipos:
     status_valores: [aberto, fechado]
     frontmatter_obrigatorio:
       - {campo: data, tipo: data}
-    origem: {tipo: derivado, regra: "R-TIPO-04", deriva_de: "pastas[07-Diario/]"}
+    secoes_do_corpo:
+      - "## Feito hoje"
+      - "## Decisões"
+      - "## Em aberto"
+      - "## Inbox rápido"
+    origem: {tipo: obrigatorio, regra: "R-OBR-09"}
   - id: resumo-semana
     template: "00-Sistema/Templates/Resumo-Semana.md"
     pasta: "07-Diario/Resumos/"
@@ -404,11 +403,12 @@ plugins:
     config:
       pasta_diario: "07-Diario/"
       formato_data: "YYYY-MM-DD"
+      auto_create: false
   - id: "obsidian-git"
     origem:
       tipo: humano
       regra: "R-PLUG-04"
-      pergunta_id: "P0.7"
+      pergunta_id: "P7"
       transcricao_n: 7
       citacao: "quero sim que fique num repositório com histórico"
     config:
@@ -442,18 +442,13 @@ operacoes:
     vetos: ["VETO-4", "VETO-12"]
     origem: {tipo: derivado, regra: "R-OP-04", deriva_de: "tipos"}
   - comando: "capture_passiva"
-    fluxo: [detectar_fato, apender_inbox_rapido_do_daily]
+    fluxo: [detectar_fato, criar_daily_se_ausente, apender_inbox_rapido_do_daily]
     escreve_em: [diario]
     proibido_em: [imutavel, wiki]
     vetos: ["VETO-3"]
-    origem:
-      tipo: humano
-      regra: "R-OP-05"
-      pergunta_id: "A5"
-      transcricao_n: 16
-      citacao: "Fica no WhatsApp, quando fica"
+    origem: {tipo: derivado, regra: "R-OP-05", deriva_de: "tipos[daily].secoes_do_corpo"}
   - comando: "*salva"
-    fluxo: [classificar_tipo, identificar_alvo, aplicar_template, atualizar_index, apender_log, confirmar_em_uma_frase]
+    fluxo: [classificar_tipo, identificar_alvo, criar_daily_se_ausente, aplicar_template, atualizar_index, apender_log, confirmar_em_uma_frase]
     escreve_em: [wiki, diario]
     proibido_em: [imutavel]
     vetos: ["VETO-4", "VETO-7", "VETO-12"]
@@ -478,7 +473,6 @@ operacoes:
     origem: {tipo: derivado, regra: "R-OP-09", deriva_de: "cadencia.resumo_periodico"}
 
 cadencia:
-  daily_notes: true
   weekly_notes: false
   resumo_periodico: semanal
   dia_do_resumo: "domingo"
@@ -486,7 +480,7 @@ cadencia:
   origem:
     tipo: humano
     regra: "R-CAD-01"
-    pergunta_id: "P0.5"
+    pergunta_id: "P5"
     transcricao_n: 5
     citacao: "Meu dia de trabalho pra eles é segunda, o dia todo"
 
@@ -504,7 +498,7 @@ git:
   origem:
     tipo: humano
     regra: "R-GIT-01"
-    pergunta_id: "P0.7"
+    pergunta_id: "P7"
     transcricao_n: 7
     citacao: "quero sim que fique num repositório com histórico"
 
@@ -518,7 +512,7 @@ seed:
       tipo: empresa
       conteudo_origem: citacao
       citacao: "Instituto Aurora, Aurora Centro Integrado e Aurora Livre são as empresas"
-      transcricao_n: 6
+      transcricao_n: 4
     - path: "02-Pessoas/Marina.md"
       tipo: pessoa
       conteudo_origem: citacao

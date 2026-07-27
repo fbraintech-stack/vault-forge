@@ -61,7 +61,7 @@ Multiple immutable zones: separate them with `:` (e.g. `06-Fontes:99-Arquivo-Mor
 | `githooks/pre-commit` | Executor for VETO-3 (immutable zone) and VETO-15 (append-only log). Blocks the commit | bash |
 | `githooks/install.sh` | Installs the hooks, configures `core.hooksPath` **and reads it back to confirm** | bash |
 | `githooks/install.ps1` | The same, in PowerShell | pwsh / Windows PowerShell |
-| `vault-doctor.sh` | Health check, 13 checks, aggregate exit code | bash |
+| `vault-doctor.sh` | Health check, 14 checks, aggregate exit code | bash |
 | `vault-doctor.ps1` | The same, in PowerShell | pwsh / Windows PowerShell |
 | `Gerar-Resumo-Semana.ps1` | Periodic summary built from the append-only log | pwsh / Windows PowerShell |
 
@@ -141,6 +141,27 @@ Checks implemented in this reference:
 | C17 | A source deposited in the immutable zone and never ingested | WARN |
 | C19 | Log above the line limit (rotation due) | WARN |
 | C20 | A hard fact with no link to a source and no hypothesis marker | WARN |
+| C21 | Daily notes configuration: `format` declared, flat, folder present and filenames matching | FAIL / WARN |
+
+### C21 in detail — why the date format is a requirement, not a matter of taste
+
+The flat format (`YYYY-MM-DD`, no per-year subfolder) **is not a preference**: the
+`Daily notes: Open previous/next daily note` commands stop working when the format contains a
+folder separator. Since the journal layer is core and the kit's temporal navigation relies on
+those commands and on the `.base`, a format with a slash breaks daily use of the vault without
+raising any error — the command simply does not show up in the palette.
+
+The four cases, with the actual output:
+
+| Situation | Severity | Message |
+|---|---|---|
+| `format` missing | **WARN** | the default works, but the requirement is left unprotected against future change |
+| `format` contains `/` | **FAIL** | breaks navigation; switch to `YYYY-MM-DD` and move dailies into a single folder |
+| `folder` does not exist | **FAIL** | same class as pitfall A9 — a path pointing at nothing |
+| Files not matching the format | **WARN** | orphaned dailies that navigation cannot reach; rename them or adjust `format` |
+
+Verified across five scenarios (the four above plus the correct case) in both implementations,
+with exit codes `0` / `1` / `2` agreeing between `vault-doctor.sh` and `vault-doctor.ps1`.
 
 The remaining checks from the dossier (C09 zone hashes, C10 veto coverage, C11 script idempotency,
 C13 bypass audit, C15/C16/C18 content metrics) require the hash manifest and `vault-lint`, which

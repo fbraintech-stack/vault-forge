@@ -106,8 +106,8 @@ vault/
 │   ├── Docs-Cliente/                    [imutavel]  R-RAW-01 (subpasta por cliente se o volume pedir)
 │   ├── Transcricoes/                    [imutavel]  T1/T2
 │   └── Diversos/                        [imutavel]
-├── 07-Diario/                           [diario]    R-PASTA-07
-│   └── Resumos/                         [diario]    derivado da cadência
+├── 07-Diario/                           [diario]    R-OBR-08 — NÚCLEO, sempre
+│   └── Resumos/                         [diario]    R-PASTA-07 — derivado da cadência
 ├── 09-Panoramas/                        [wiki]      R-PASTA-09 — F1b pediu visão agregada explícita
 ├── 12-Reunioes/                         [wiki]      R-PASTA-12 (T2 = "os dois")
 ├── index.md                             [wiki]      R-OBR-06
@@ -160,12 +160,19 @@ Todo tipo que vive dentro de `Clientes/` deve ter um campo de cliente no frontma
 
 | Item | Valor típico em F |
 |---|---|
-| `daily_notes` | `true` — agência tem dia de trabalho fixo e muitos contextos por dia |
+| `daily_notes` | **`true` — sempre** (`R-OBR-08`). Em F o ritmo é naturalmente diário: dia de trabalho fixo e muitos contextos por dia |
 | `weekly_notes` | `false` |
 | `resumo_periodico` | `semanal`, na **véspera** do dia de status; agregado por cliente |
 | `gatilho` | Reunião de status / fechamento mensal citado em P0.5 |
 
 O resumo semanal em F é agregado: uma seção por cliente ativo, gerada a partir do `log.md` e do frontmatter — nunca escrito à mão cliente a cliente.
+
+
+> **O diário é núcleo, não opção.** `07-Diario/` + o tipo `daily` entram em **todo** vault gerado pelo kit (`R-OBR-08`), do mais completo ao mínimo. Nenhuma pergunta da entrevista decide se ele existe — P0.5 e o ramo decidem **o ritmo** e **o conteúdo** do registro. Motivo: o vault não serve só para não perder dado; serve para organizar o projeto, pesquisar e **saber o que falta**. O diário é o instrumento dessa terceira função.
+>
+> **O que o registro guarda em F:** **por cliente**: o que andou em cada conta, a decisão tomada com cada uma e a pendência nomeando o cliente e a data. Em F o diário é o que impede que uma conta suma por três semanas sem ninguém notar.
+>
+> **Se P0.5 vier sem compromisso fixo:** o diário **continua existindo**. O que cai é o resumo periódico automático (`07-Diario/Resumos/`, `R-PASTA-07`, derivado de `cadencia.resumo_periodico`) e o registro passa a ser **por sessão de trabalho** em vez de por dia de calendário. A pendência com data (`- [ ] ... 📅 YYYY-MM-DD`) é obrigatória nos dois ritmos.
 
 ---
 
@@ -179,7 +186,7 @@ O resumo semanal em F é agregado: uma seção por cliente ativo, gerada a parti
 
 > O "+1 por cliente" pressupõe `Clientes/` como container — a contagem considera as pastas de cliente, não as subpastas internas. Se cada cliente tiver 5 subpastas, a navegação estoura mesmo dentro do teto: **estrutura enxuta e idêntica** é o guarda-corpo real.
 
-> `nivel_tecnico: iniciante` ⇒ **máximo 4 plugins**, cortando de baixo para cima na ordem `templater → bases → calendar → obsidian-git → quickadd → kanban → tasks → excalidraw → spaced-repetition`. Prevalece sobre o teto do arquétipo (C-P06).
+> `nivel_tecnico: iniciante` ⇒ **máximo 4 plugins**, cortando de baixo para cima na ordem `templater → bases → obsidian-git → tasks → excalidraw → quickadd → calendar → kanban → spaced-repetition`. Prevalece sobre o teto do arquétipo (C-P06).
 
 ---
 

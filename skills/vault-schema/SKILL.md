@@ -64,6 +64,25 @@ estar sempre em acordo:
    ## 8. Onde o vault vive                  (caminho, repositório git, política de commit)
    ```
 
+3.1. **A tabela da seção 6 (Operações canônicas)** deve conter, **no mínimo**, estas linhas —
+   acrescente as específicas do domínio depois delas. Um agente futuro só sabe que uma operação
+   existe se ela estiver nesta tabela:
+
+   | Comando | O que faz | Skill |
+   |---|---|---|
+   | `*ingest <fonte>` | Processa uma fonte de `06-Fontes-Raw/` e a integra na wiki | `vault-ingest` |
+   | `*query <pergunta>` | Responde a partir da wiki, com citações, e arquiva a resposta | — |
+   | `*lint` | Health-check do grafo | `vault-lint` |
+   | `*new <tipo> <nome>` | Cria página a partir do template | `vault-schema` |
+   | `*salva [<tipo>:] <conteúdo>` | Captura cirúrgica de **um item** direto na página | `vault-captura` |
+   | `*processa-inbox [data]` | Drena o inbox rápido do daily | `vault-captura` |
+   | **`*save`** | **Destila a sessão inteira de trabalho** (decisões e o porquê · o que foi feito · pendências · aprendizados · **o que foi descartado e por quê**) e distribui entre daily, `log.md`, páginas afetadas e `RETOMAR-*.md` | `vault-save` |
+   | **`*save --parcial`** | Checkpoint no meio de uma sessão longa, sem encerrá-la e **sem escrever no log** | `vault-save` |
+   | *(sem comando)* | Captura passiva no `## 📥 Inbox rápido` do daily | `vault-captura` |
+
+   > A distinção entre `*salva` e `*save` precisa estar explícita no `AGENTS.md` gerado, senão o
+   > agente confunde os dois: `*salva` é **um item agora**; `*save` é **a sessão inteira**.
+
 4. **Colar literalmente na seção 3** — este bloco é invariante entre vaults:
 
    ```
@@ -85,8 +104,45 @@ estar sempre em acordo:
    Single source of truth: pedido externo entra no Inbox antes de qualquer outro lugar.
    ```
 
-5. **Validar** (rodar o modo VALIDAR abaixo sobre o que acabou de escrever).
-6. **Registrar no log.**
+5. **Escrever o manual do humano** — ver a seção a seguir. É o único artefato da F4 que não
+   tem a máquina como leitor.
+6. **Validar** (rodar o modo VALIDAR abaixo sobre o que acabou de escrever).
+7. **Registrar no log.**
+
+---
+
+## Passo 5 do modo GERAR — o manual do humano
+
+O `AGENTS.md` diz ao agente o que ele **pode** fazer. Ele não diz ao dono do vault o que
+**digitar**. São dois documentos, dois públicos, e o segundo é o que o gate da F8 cobra
+("documento de operação diária entregue"). Sem ele, o dono tem um vault que só o agente
+sabe operar.
+
+**Origem:** `templates/Manual-de-Uso.agent.md` do kit.
+**Destino:** `<zonas.schema.path>/Manual de Uso.md`.
+**Fonte dos dados:** o `02-contrato.yaml` aprovado — nunca a memória da conversa.
+
+Procedimento:
+
+1. Ler `templates/Manual-de-Uso.agent.md` e o `02-contrato.yaml` aprovado.
+2. Substituir **todos** os `{{...}}`. O mapa placeholder → campo do contrato está no
+   comentário de instruções no topo do próprio template.
+3. Expandir as três tabelas geradas a partir de listas do contrato — `{{tipos}}`,
+   `{{pastas}}` (só as de `container: false`) e `{{operacoes}}`. Uma linha por item, na ordem
+   do contrato. **Não escreva contagens em prosa**: a lista é a fonte, o número deriva dela e
+   desatualiza sozinho.
+4. Resolver os blocos `<!-- CONDICIONAL: ... -->` contra o contrato: a condição verdadeira
+   mantém o bloco (e o comentário some); a falsa **apaga o bloco inteiro**, título incluído.
+   Os condicionais são `git.ativo`, `zonas.inbox.path`, `zonas.imutavel.enforcement` e
+   `cadencia.resumo_periodico`.
+5. Remover o comentário de instruções e gravar.
+6. **Read-back:** reler o arquivo gravado e confirmar as três condições do gate —
+   nenhum `{{` sobrou · toda pasta do contrato com `container: false` aparece · todo `id` de
+   `tipos[]` aparece. Divergência = a escrita falhou; corrija antes de seguir para a F5.
+
+> O manual **não é um tipo de página**: ele não entra no `types.yaml` e não conta para a
+> pós-condição `count(types) == count(templates)`. Vive na zona de schema, ao lado de
+> `AGENTS.md`, `index.md` e `log.md`.
 
 ---
 
@@ -126,7 +182,7 @@ estar sempre em acordo:
 
 ## Procedimento — modo VALIDAR
 
-Sete checagens. Reporte cada uma como ✅ ou ❌ com os arquivos envolvidos.
+Oito checagens. Reporte cada uma como ✅ ou ❌ com os arquivos envolvidos.
 
 | # | Checagem | Como fazer |
 |---|---|---|
@@ -137,6 +193,7 @@ Sete checagens. Reporte cada uma como ✅ ou ❌ com os arquivos envolvidos.
 | 5 | Os campos do frontmatter de cada template ⊇ `obrigatorios` do tipo | comparar chave a chave |
 | 6 | `AGENTS.md` cita todas as camadas que existem em disco (e nenhuma que não existe) | listar diretórios e cruzar |
 | 7 | Nenhum template `.agent.md` contém `<%` (macro Templater vazando para a variante de agente) | busca literal por `<%` |
+| 8 | `Manual de Uso.md` existe na zona de schema, sem `{{` sobrando, e cita todas as pastas e todos os tipos do contrato | busca literal por `{{`; cruzar com `types.yaml` e as pastas em disco |
 
 Ferramentas: `Grep` para #7, leitura direta para o resto. Com o Obsidian aberto,
 `obsidian search query="type:"` acelera o cruzamento; sem ele, leitura de arquivo funciona igual.

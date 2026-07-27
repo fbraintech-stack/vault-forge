@@ -450,7 +450,11 @@ marcado como verde.
 - [ ] `08-aceite.md` contém `aceito_por` e `aceito_em`
 - [ ] Saída **literal** do doctor colada no arquivo de aceite
 - [ ] `_kit/runs/<run_id>/` commitado
-- [ ] Documento de operação diária entregue (o que o dono digita no dia a dia)
+- [ ] Documento de operação diária entregue (o que o dono digita no dia a dia) — os quatro critérios abaixo, todos verificáveis:
+  - [ ] O arquivo existe em `<zonas.schema.path>/Manual de Uso.md`
+  - [ ] **Zero ocorrências de `{{`** no arquivo (nenhum placeholder do template ficou por substituir)
+  - [ ] Toda pasta do contrato com `container: false` aparece citada no arquivo
+  - [ ] Todo `id` de `tipos[]` do contrato aparece citado no arquivo
 - [ ] `state.json` == `LIVE`
 
 ---

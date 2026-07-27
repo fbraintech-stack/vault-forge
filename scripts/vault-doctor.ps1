@@ -63,6 +63,7 @@ $uiStateFiles    = (Cfg 'UI_STATE_FILES'  '')  -split ':' | Where-Object { $_ }
 $immutableZones  = $immutableZone -split ':' | Where-Object { $_ }
 $logMaxLines     = [int](Cfg 'LOG_MAX_LINES' '800')
 $requiredHeads   = (Cfg 'REQUIRED_HEADINGS' 'Zonas:Operacoes:Nomenclatura:Frontmatter:Vetos:Comandos') -split ':' | Where-Object { $_ }
+$dailyNotesFile  = Cfg 'DAILY_NOTES_FILE'  '.obsidian/daily-notes.json'
 
 $script:passN = 0; $script:warnN = 0; $script:failN = 0
 
@@ -104,6 +105,31 @@ function Get-WikiFiles {
         }
 }
 
+# Converte um formato moment (plano) em regex ancorada. Devolve $null se
+# encontrar um token que nao sabe traduzir — melhor nao verificar do que
+# produzir divergencia falsa. Espelha fmt_to_regex() do vault-doctor.sh.
+function ConvertTo-DateNameRegex([string]$Fmt) {
+    $out = ''
+    $i = 0
+    while ($i -lt $Fmt.Length) {
+        $ch = $Fmt[$i]
+        if ([char]::IsLetter($ch)) {
+            $run = ''
+            while ($i -lt $Fmt.Length -and $Fmt[$i] -ceq $ch) { $run += $Fmt[$i]; $i++ }
+            if     ($run -cin @('YYYY','GGGG'))                            { $out += '[0-9]{4}' }
+            elseif ($run -cin @('YY','MM','DD','HH','hh','mm','ss','WW','GG')) { $out += '[0-9]{2}' }
+            elseif ($run -cin @('M','D','H','h','m','s','W'))              { $out += '[0-9]{1,2}' }
+            elseif ($run -cin @('MMM','MMMM','ddd','dddd'))                { $out += '[A-Za-z]+' }
+            else { return $null }
+        } elseif ($ch -eq '.') {
+            $out += '\.'; $i++
+        } else {
+            $out += [regex]::Escape([string]$ch); $i++
+        }
+    }
+    return "^$out$"
+}
+
 function Get-ImmutableFiles {
     $out = @()
     foreach ($z in $immutableZones) {
@@ -140,7 +166,7 @@ Say "-------------------------------------------------------------"
 
 if ($DryRun) {
     Say "[DRY-RUN] checks que seriam executados:"
-    Say "  C01 C02 C03 C04 C05 C06 C07 C08 C12 C14 C17 C19 C20"
+    Say "  C01 C02 C03 C04 C05 C06 C07 C08 C12 C14 C17 C19 C20 C21"
     Say "  (somente leitura — o doctor nunca escreve no vault)"
     exit 0
 }
@@ -392,6 +418,65 @@ if (Want 'C20') {
             Result 'C20' 'WARN' "VETO-7 · fato duro sem link para fonte nem marcacao de hipotese: $($suspeitas -join ', ')"
         } else {
             Result 'C20' 'PASS' "todo fato duro tem fonte linkada ou marcacao de hipotese"
+        }
+    }
+}
+
+# ------------------------------------------------------------------ C21 -----
+# Formato de data das dailies: requisito funcional, nao preferencia estetica.
+# Formato com '/' quebra os comandos 'Daily notes: Open previous/next daily note'.
+if (Want 'C21') {
+    if (-not (Test-Path -LiteralPath $dailyNotesFile)) {
+        Result 'C21' 'WARN' "$dailyNotesFile nao existe — o formato das dailies fica no default e sem protecao contra mudanca futura. Feche com: crie o arquivo com {`"folder`": `"<pasta-do-diario>`", `"format`": `"YYYY-MM-DD`"}"
+    } else {
+        $dnRaw = Get-Content -LiteralPath $dailyNotesFile -Raw -ErrorAction SilentlyContinue
+        if (-not $dnRaw) { $dnRaw = '' }
+        $dnFmt = ''
+        $mFmt = [regex]::Match($dnRaw, '"format"\s*:\s*"([^"]*)"')
+        if ($mFmt.Success) { $dnFmt = $mFmt.Groups[1].Value }
+        $dnDir = ''
+        $mDir = [regex]::Match($dnRaw, '"folder"\s*:\s*"([^"]*)"')
+        if ($mDir.Success) { $dnDir = $mDir.Groups[1].Value }
+
+        $c21Fail = @()
+        $c21Warn = @()
+
+        # 1. format declarado explicitamente
+        if ([string]::IsNullOrEmpty($dnFmt)) {
+            $c21Warn += "format-ausente(o default funciona, mas o requisito fica desprotegido; declare `"format`": `"YYYY-MM-DD`" em $dailyNotesFile)"
+        } elseif ($dnFmt -like '*/*') {
+            # 2. format plano, sem separador de pasta
+            $c21Fail += "format='$dnFmt'-tem-barra(quebra 'Daily notes: Open previous/next daily note'; troque por `"YYYY-MM-DD`" e mova as dailies para uma pasta unica)"
+        }
+
+        # 3. pasta declarada existe (mesma classe da armadilha A9)
+        if ($dnDir -and -not (Test-Path -LiteralPath $dnDir)) {
+            $c21Fail += "folder='$dnDir'-nao-existe(armadilha A9; crie a pasta ou corrija o caminho em $dailyNotesFile)"
+        }
+
+        # 4. nomes dos arquivos batem com o format declarado (nao-recursivo:
+        #    subpastas do diario, como Resumos/, tem nomenclatura propria)
+        if ($dnFmt -and $c21Fail.Count -eq 0 -and $dnDir -and (Test-Path -LiteralPath $dnDir)) {
+            $rx = ConvertTo-DateNameRegex $dnFmt
+            if ($null -eq $rx) {
+                $c21Warn += "token-nao-reconhecido-em-'$dnFmt'(divergencia de nomes NAO verificada)"
+            } else {
+                $dailies = @(Get-ChildItem -LiteralPath $dnDir -File -Filter *.md -ErrorAction SilentlyContinue)
+                $fora = @($dailies | Where-Object { $_.BaseName -notmatch $rx })
+                if ($fora.Count -gt 0) {
+                    $ex = ($fora | Select-Object -First 3 | ForEach-Object { $_.BaseName }) -join ' '
+                    $c21Warn += "$($fora.Count)-de-$($dailies.Count)-daily(s)-fora-do-format(ex.: $ex — dailies orfas que a navegacao nao alcanca; renomeie-as para '$dnFmt' ou ajuste o format)"
+                }
+            }
+        }
+
+        if ($c21Fail.Count -gt 0) {
+            Result 'C21' 'FAIL' "daily notes: $($c21Fail -join ' ')"
+        } elseif ($c21Warn.Count -gt 0) {
+            Result 'C21' 'WARN' "daily notes: $($c21Warn -join ' ')"
+        } else {
+            $extra = if ($dnDir) { ", pasta '$dnDir' existe, nomes conferem" } else { "" }
+            Result 'C21' 'PASS' "daily notes: format='$dnFmt' plano$extra"
         }
     }
 }

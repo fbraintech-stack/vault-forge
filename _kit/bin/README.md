@@ -2,7 +2,7 @@
 
 | Executor | Fase | O que faz | Exit 0 significa |
 |---|---|---|---|
-| [`validate-perfil.mjs`](#validate-perfilmjs) | F1 | Roda os 24 checks `C-P01…C-P24` contra o run | `APTO_PARA_APRESENTACAO` |
+| [`validate-perfil.mjs`](#validate-perfilmjs) | F1 | Roda os 25 checks `C-P01…C-P25` contra o run | `APTO_PARA_APRESENTACAO` |
 | [`render-apresentacao.mjs`](#render-apresentacaomjs) | F2 | Gera `apresentacao-rev<N>.md` — o texto que o humano vê e aprova | apresentação gerada + os dois `sha256` |
 
 Os dois compartilham o mesmo parser de YAML (o do `validate-perfil.mjs`, importado), a mesma
@@ -15,8 +15,14 @@ O fluxo completo dos dois está em [Fluxo completo](#fluxo-completo-renderizar--
 
 ## `validate-perfil.mjs`
 
-Validador do run de entrevista da **F1**. Implementa os **24 checks `C-P01…C-P24`** do
-protocolo de entrevista adaptativa v2.0 (`06-entrevista-adaptativa-v2.md`, §7.3).
+Validador do run de entrevista da **F1**. Implementa os **25 checks `C-P01…C-P25`** do
+protocolo de entrevista adaptativa **v3.1** (`06-entrevista-adaptativa-v2.md`, §7.3).
+
+> **Artefatos aceitos: `schema_versao: "3.0"`.** Um run da v2.1 (`"2.0"`) reprova no `C-P11` com
+> instrução de migração. O eixo virou de **dor** para **função** (`funcoes[]` no lugar de `dores[]`),
+> o diário virou núcleo com ritmo próprio (bloco `diario{}`; `cadencia.daily_notes` **removido**) e o
+> teto de perguntas caiu de 18 para **12**. Revalidar um run v2.1 no binário v3.1 não é upgrade — o
+> run precisa ser **reemitido**.
 
 > **Regra autobloqueante do kit:** enquanto este executor não existir e não rodar, a F1
 > não pode declarar validação — ela grava `validacao: nao_executada` e isso **bloqueia a F3**.
@@ -112,34 +118,35 @@ echo $?
 
 ---
 
-## Os 24 checks
+## Os 25 checks
 
 | ID | Severidade | O que verifica |
 |---|---|---|
 | **C-P19** | BLOQUEIO (VETO-1) | Cobertura: as 7 perguntas da Camada 0 foram feitas, toda transversal gatilhada (T1/T2/T3) foi feita, as perguntas de ramo alcançaram `minimo_do_ramo[arquétipo]` e os campos obrigatórios de `01-entrevista.yaml` estão preenchidos. Roda primeiro; falhou, os outros 23 não rodam. |
 | **C-P01** | FORCA_MINIMO | Trindade completa: `fonte`, `decisao` e `cadencia` com `confianca ∈ {alta, media}` e nenhuma com lastro `default`. Não bloqueia por si só — obriga `modo: minimo` (M1). |
-| **C-P02** | BLOQUEIO / AVISO | `count(pastas de 1º nível) ≤ teto[arquétipo]` (bloqueia) e `> alvo[arquétipo]` (avisa). Em `modo: minimo`, exige no máximo 3 pastas de wiki não obrigatórias e de 1 a 4 tipos. |
+| **C-P02** | BLOQUEIO / AVISO | `count(pastas de 1º nível) ≤ teto[arquétipo]` (bloqueia) e `> alvo[arquétipo]` (avisa). **Conta as pastas obrigatórias também** — o teto mede carga de navegação (7±2 itens no primeiro nível), e a pessoa enxerga `00-Sistema/`, `06-Fontes-Raw/` e `07-Diario/` como qualquer outra. Em `modo: minimo`, exige no máximo 3 pastas de wiki não obrigatórias e de 1 a 4 tipos. |
 | **C-P03** | BLOQUEIO | Todo tipo declara `pasta` e essa pasta existe em `pastas[]` (invariante tipo↔pasta). |
 | **C-P04** | BLOQUEIO | Toda pasta de zona `wiki`/`inbox`/`diario` com `container: false` tem ≥1 tipo ou ≥1 seed. Pasta vazia é dívida cognitiva. |
 | **C-P05** | BLOQUEIO | Todo plugin está na tabela de gatilhos da §5.5 e tem `origem` registrada. |
 | **C-P06** | BLOQUEIO | `nivel_tecnico: iniciante ⇒ ≤ 4 plugins`; fora disso vale o teto de plugins do arquétipo. |
 | **C-P07** | BLOQUEIO (VETO-16) | `dado_sensivel == true ⇒ git.repositorio ∈ {privado, nenhum}` **e** `sync_nuvem_permitido == false`. |
-| **C-P08** | BLOQUEIO | `cadencia.daily_notes == true ⇒ trindade.cadencia.tipo ∈ {diaria, semanal}`. Sem gatilho, daily vira 60 arquivos vazios. |
+| **C-P08** | BLOQUEIO | **O diário como núcleo, num único check.** `07-Diario/` presente, `zona: diario`, fora de `excluidos[]`, com `origem.tipo: obrigatorio` — e o tipo `daily` idem; `tipos[daily].secoes_do_corpo` entre 1 e 5 (saem da P6); `diario.ritmo ∈ {diario, por_sessao}` no testemunho; `cadencia.resumo_periodico` exige ritmo de calendário na Trindade; e **`cadencia.daily_notes` não pode existir** — removido na v3.0. |
 | **C-P09** | BLOQUEIO | **O check que sustenta o protocolo.** Toda `origem.tipo: humano` tem `citacao` que é **substring exata** da `resposta_literal` da linha `transcricao_n` indicada; toda `derivado` tem `deriva_de` que resolve para um componente existente; toda `obrigatorio` cita a regra `R-OBR-*`. Vale também para `lastro[]` de `01-entrevista.yaml`. |
 | **C-P10** | BLOQUEIO (VETO-13) | Duplo hash: `sha256(02-contrato.yaml)` == o aprovado, `sha256(apresentacao-rev<N>.md)` == o registrado, `render_confere != false`, `classificacao` autoriza construir, `resposta_humana.literal` existe, e `aprovado_por_omissao ⇒ modo: minimo`. **Bloqueia também se o `03-aprovacao.yaml` ainda tiver a chave `aprovado_pelo_humano`** — removida do kit na v2.1: booleano rotulado "flag de conveniência" é convite para o próximo consumidor ler a flag em vez do hash. |
-| **C-P11** | BLOQUEIO | Os 4 YAML fazem parse, declaram o `schema` certo, `schema_versao: "2.0"` e `run_id` coerente; as linhas de `transcricao.jsonl`/`ajustes.jsonl` são JSON válido com os campos mínimos. |
+| **C-P11** | BLOQUEIO | Os 4 YAML fazem parse, declaram o `schema` certo, **`schema_versao: "3.0"`** e `run_id` coerente; as linhas de `transcricao.jsonl`/`ajustes.jsonl` são JSON válido com os campos mínimos. Artefato em `"2.0"` recebe mensagem de migração. |
 | **C-P12** | BLOQUEIO | `vault.path` absoluto e válido para `ambiente.so`, igual ao `ambiente.vault_path` confirmado, `destino_estado ∈ {vazio, brownfield, inexistente}` e `confirmado_pelo_humano == true`. |
 | **C-P13** | BLOQUEIO / AVISO | Toda pasta declara `zona` válida e `zonas.imutavel.path` existe. O path canônico é fixo em `06-Fontes-Raw/`; divergir só é aceito com `path_canonico: false` (brownfield), e aí emite AVISO. |
 | **C-P14** | BLOQUEIO | Todo tipo tem `template`, `status_valores` e `frontmatter_obrigatorio` (com `campo` e `tipo`); nenhum campo do manifesto contém macro `{{...}}`/`<%...%>` (VETO-4). |
 | **C-P15** | BLOQUEIO | `plugins[].config` é objeto tipado conforme §5.5 (nunca prosa), com as chaves esperadas por plugin; `quickadd` no máximo 5 atalhos. |
 | **C-P16** | BLOQUEIO | Toda operação declara `fluxo[]`, `escreve_em[]`, `proibido_em[]` e `vetos[]`; nenhuma escreve na zona `imutavel` (VETO-3). |
 | **C-P17** | BLOQUEIO | Todo `seed.paginas[]` tem `conteudo_origem ∈ {citacao, fonte_raw, vazio}` (`modelo` é proibido — VETO-7), tipo existente, e quando é `citacao` a citação é verificada contra a transcrição. |
-| **C-P18** | BLOQUEIO | Existe ≥1 `criterio_de_sucesso` completo (`enunciado`, `medida`, `alvo`, `horizonte`) ligado por `deriva_de` a um id de `dores[]`. |
-| **C-P20** | FORCA_MINIMO | `densidade_default ≤ 0,30` sobre pastas + tipos + plugins + operações com `origem.tipo != obrigatorio`. Acima disso, obriga `modo: minimo` (M4). |
-| **C-P21** | AVISO / BLOQUEIO na 2ª | `descoberta ≤ 18`, `ajuste ≤ 6` no total e `≤ 2` por rodada (contados na transcrição e em `ajustes.jsonl`). Um estouro = AVISO; dois ou mais = BLOQUEIO. |
+| **C-P18** | BLOQUEIO | Existe ≥1 `criterio_de_sucesso` completo (`enunciado`, `medida`, `alvo`, `horizonte`) com `deriva_de` apontando para um id de **`funcoes[]`** — `dores[]` não existe mais (v3.0). **O critério da função de `rank: 1` é obrigatório**: sem ele não há como medir o que o vault existe para fazer. |
+| **C-P20** | FORCA_MINIMO | `densidade_default ≤ 0,30` sobre pastas + tipos + plugins + operações com `origem.tipo != obrigatorio` — o núcleo (schema, zona imutável, **diário**) fica **fora do denominador**, porque não foi escolha de ninguém. Acima do limite, obriga `modo: minimo` (M4). |
+| **C-P21** | AVISO / BLOQUEIO | **`descoberta ≤ 12`** (teto) com **AVISO acima de 9** (alvo) — o teto bloqueia sozinho, o alvo aconselha. Mais: `ajuste ≤ 6` no total e `≤ 2` por rodada; um estouro desses = AVISO, dois ou mais = BLOQUEIO. |
 | **C-P22** | BLOQUEIO | Toda `pendencia` tem `bloqueante` (booleano), `dono` e `resolver_ate`; qualquer `bloqueante: true` bloqueia. |
 | **C-P23** | BLOQUEIO | Todo `excluidos[]` tem `motivo_classe` válido, `motivo_humano` e `apresentar_na_confirmacao: true` — todos são apresentados na confirmação. `motivo_classe: removido_a_pedido` (o humano **pediu** para tirar) exige `ajuste_n` apontando para uma linha real de `ajustes.jsonl`; o motivo específico prevalece sobre o genérico — item pedido para tirar **nunca** é `fora_do_teto`. |
 | **C-P24** | BLOQUEIO / AVISO | `git.ativo == false ⇒ zonas.imutavel.enforcement == convencao` (e o rótulo não pode chamar de "veto" o que ninguém verifica — VETO-10); com `hook_git`, `git.hook_alvo` tem que ser o mesmo path da zona imutável. |
+| **C-P25** | BLOQUEIO | **O `por_sessao` como mecanismo, não como rótulo.** `diario.ritmo == por_sessao` ⇒ `plugins[calendar].config.auto_create == false` **e** `criar_daily_se_ausente` no `fluxo[]` de `capture_passiva` **e** de `*salva`. É o que cumpre a promessa de não gerar ~30 notas vazias num mês sem trabalho: sem isso, `por_sessao` e `diario` produziriam artefatos idênticos, e enum que não muda saída nenhuma é rótulo. |
 
 ---
 
@@ -306,43 +313,41 @@ Em `_kit/fixtures/`. Caso **fictício e genérico** (Grupo Aurora) — nenhum da
 
 | Fixture | Esperado |
 |---|---|
-| `run-valido/` | exit **0**, `APTO_PARA_APRESENTACAO`, 23 OK e **1 aviso intencional** (C-P02: 11 pastas contra alvo 8) |
+| `run-valido-v3/` | exit **0**, `APTO_PARA_APRESENTACAO`, 23 OK e **2 avisos intencionais** (C-P02: 11 pastas contra alvo 8 · C-P21: 12 perguntas contra alvo 9) |
+| `run-invalido-cobertura/` | exit **1**, BLOQUEIO em **C-P19** (perguntas de ramo abaixo do mínimo — os outros 24 saem como `nao_executado`) |
+| `run-invalido-sensivel/` | exit **1**, BLOQUEIO em **C-P07** (`dado_sensivel: true` com sync em nuvem ligado — VETO-16) |
+| `run-invalido-origem/` | exit **1**, BLOQUEIO em **C-P17** (`conteudo_origem: modelo` numa página semeada — VETO-7) |
 | `run-invalido-citacao/` | exit **1**, BLOQUEIO em **C-P09** (citação que não é substring da transcrição) |
 | `run-invalido-hash/` | exit **1**, BLOQUEIO em **C-P10** (sha256 do contrato aprovado diverge) |
-| `run-invalido-densidade/` | exit **1**, BLOQUEIO em **C-P20** (densidade de `default` 0,33 com contrato em `modo: completo`) |
+| `run-invalido-densidade/` | exit **1**, BLOQUEIO em **C-P20** (densidade de `default` 0,32 — 13 de 41 — com `modo: completo`) |
+| `run-invalido-diario/` | exit **1**, BLOQUEIO em **C-P08** (diário com origem `derivado`) |
+| `run-invalido-plugins/` | exit **1**, BLOQUEIO em **C-P06** (6 plugins com `nivel_tecnico: iniciante`) |
+| `run-invalido-porsessao/` | exit **1**, BLOQUEIO em **C-P25** (`por_sessao` com `calendar.auto_create: true`) |
 
-O `apresentacao-rev2.md` das quatro fixtures é **gerado** pelo `render-apresentacao.mjs`, nunca
-escrito à mão: nas quatro, `sha256(render(02-contrato.yaml))` é igual ao `apresentacao.sha256`
-registrado — a comparação nº 2 da §10.6 fecha. Como regenerar (e a exceção da
-`run-invalido-hash/`, onde só o hash da apresentação pode ser reselado) está no
+**As dez** trazem `esperado.json` com `check_alvo`, exit code, veredito, resumo, os 25 status por
+check e os 15 `derivados` — conferidos campo a campo pelo `conferir-bateria.mjs`. A bateria exercita
+**9 dos 25 checks na direção negativa**; a lista do que ainda só aparece como `ok` está no
+`fixtures/README.md` e é para encolher. As quatro fixtures v2.1 foram aposentadas em
+`_kit/fixtures/_aposentadas-v2.1/`; o porquê está no
 [`../fixtures/README.md`](../fixtures/README.md).
 
-Testar o render contra uma fixture sem gravar nada (Git Bash):
+Rodar a bateria inteira, com conferencia contra o `esperado.json` de cada fixture:
 
 ```bash
-node _kit/bin/render-apresentacao.mjs --run _kit/fixtures/run-valido --rev 2 --stdout
-node _kit/bin/render-apresentacao.mjs --run _kit/fixtures/run-valido --rev 2 --hash-only
+node _kit/fixtures/conferir-bateria.mjs
 ```
-
-Rodar a bateria inteira (Git Bash):
-
-```bash
-for f in run-valido run-invalido-citacao run-invalido-hash run-invalido-densidade; do
-  node _kit/bin/validate-perfil.mjs --run "_kit/fixtures/$f" > /dev/null
-  echo "$f -> exit $?"
-done
-```
-
-PowerShell:
 
 ```powershell
-'run-valido','run-invalido-citacao','run-invalido-hash','run-invalido-densidade' | ForEach-Object {
-  node _kit\bin\validate-perfil.mjs --run "_kit\fixtures\$_" | Out-Null
-  "$_ -> exit $LASTEXITCODE"
-}
+node _kitixturesconferir-bateria.mjs
 ```
 
 ---
+
+## Dívida técnica registrada
+
+| Dívida | Prazo | Por quê |
+|---|---|---|
+| **Aceitar `P0.1…P0.7` além de `P1…P7`** como IDs da Camada 0 (e ler os gatilhos de T1/T2 tanto da `P0.3`/`P0.5` quanto da `P2`/`P5`) | Sai quando as fixtures v2.1 aposentadas forem apagadas | São as mesmas 7 perguntas com rótulo diferente, e aceitar os dois evitou quebrar a bateria durante a migração. Mas **tolerar dois rótulos para a mesma coisa é tolerância que vira ambiguidade**: o próximo run pode misturar os dois e passar. O suporte ao formato antigo sai junto com o último artefato que precisa dele. |
 
 ## Subset de YAML aceito
 

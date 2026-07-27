@@ -27,6 +27,8 @@ publico-alvo: agente de IA que opera um vault Memex no dia a dia
 | `*resumo-semana` | Gera o resumo semanal a partir do log | Semanal |
 | `*synthesize` | Varre a wiki procurando tema recorrente sem página | Mensal |
 | `*audit` | Audita a arquitetura contra o escopo contratado | Trimestral ou sob demanda |
+| `*save` | Destila a **sessão inteira** de trabalho e a distribui pelos destinos do vault | Ao fim de cada sessão |
+| `*save --parcial` | Checkpoint no meio de uma sessão longa, sem encerrá-la | A cada ~2h de sessão |
 | *(sem comando)* | **Captura passiva** no daily | Contínua |
 
 **Regra universal:** toda operação que altera o vault termina com uma entrada em `log.md`. Sem exceção. O formato está em `04-convencoes.md`.
@@ -308,7 +310,7 @@ Este é o mecanismo mais distintivo do sistema e o de maior volume. Cobre a info
 
 **Procedimento:**
 
-1. O daily de hoje existe? Não → **criar primeiro**, aplicando o template `Daily.md`.
+1. O daily de hoje existe? Não → **criar primeiro**, aplicando o template `Daily.md` (ou `Daily.agent.md` quando quem escreve é o agente). A pasta `07-Diario/` e o template **sempre existem** — são núcleo irredutível (`02-arquitetura.md` §3.1), então este passo nunca falha por ausência de camada: no máximo o arquivo do dia ainda não nasceu, e criá-lo é automático e não se pergunta.
 2. Apender na seção `## 📥 Inbox rápido`, no formato:
    ```markdown
    - **{HH:MM}** — {conteúdo literal ou levemente resumido} {[[wikilinks]] quando aplicável}
@@ -392,6 +394,95 @@ Diferença para o `*lint`: o lint audita **o conteúdo**; o audit audita **o sis
 
 ---
 
+## 12.1 `*save` — a sessão de trabalho vira registro
+
+**Entrada.** `*save` ao fim da sessão, ou disparo autônomo quando uma sessão relevante terminou.
+Variante: `*save --parcial` (§12.2).
+
+Todas as outras operações são cirúrgicas — um item (`*salva`), uma fonte (`*ingest`), um dia (`*processa-inbox`), um fato (captura passiva). Esta é a única que pega **a sessão inteira de trabalho com o agente** e a converte em registro estruturado. Skill responsável: `vault-save`.
+
+**Princípio: destilar, não transcrever.** Sessão é longa, cheia de tentativa e erro e caminho abandonado. Salvar tudo é tão ruim quanto não salvar nada — vira lixo indexado que polui a busca e o grafo.
+
+**Pré-condições:** existe `00-Sistema/AGENTS.md` e `log.md`; a data de hoje é conhecida com certeza.
+
+**Passos:**
+
+1. **Detectar se a sessão já foi salva (idempotência).** `Grep` no daily de hoje pelo marcador `<!-- vault-save `. Formato:
+   ```markdown
+   <!-- vault-save sessao:2026-07-26-01 estado:final hora:19:42 log:"## [2026-07-26] save | integração da agenda" -->
+   ```
+   Sem marcador → modo **CRIAR**. Com marcador da mesma sessão → modo **ATUALIZAR**: reescrever os blocos existentes no lugar (daily, a entrada de log apontada por `log:`, o bloco do RETOMAR). **Nunca apender uma segunda entrada de log para a mesma sessão.** Marcador de outra sessão do mesmo dia → CRIAR com sufixo incrementado (`-02`).
+2. **Destilar em cinco categorias.** As cinco são fixas e sempre aparecem; categoria sem conteúdo é declarada vazia com `—`. **Não se inventa item para preencher seção.**
+   | # | Categoria | O que entra |
+   |---|---|---|
+   | 1 | **Decisões** | O que foi decidido **e o porquê** — o porquê é a parte que se perde |
+   | 2 | **O que foi feito** | Arquivos criados/alterados, comandos que mudaram estado, commits, páginas tocadas |
+   | 3 | **Pendências** | Em sintaxe de tarefa consultável: `- [ ] {ação} 📅 YYYY-MM-DD [[Página]]` — nunca em prosa |
+   | 4 | **Aprendizados** | A armadilha que custou tempo: sintoma → causa → saída |
+   | 5 | **Descartes** | O que foi analisado e **recusado**, e por quê |
+
+   O descarte é o mais esquecido e um dos mais valiosos: decisão rejeitada sem registro volta como "ideia nova" em dois meses, e a análise é paga de novo.
+
+   **Regra de corte:** se o agente não consegue nomear o arquivo do vault em que o item vai morar, o item não entra. Fora ficam a conversa em si, tentativas que não ensinaram nada e saída bruta de comando.
+3. **Rotear por destino** — um lugar primário por bloco; duplicar em três arquivos gera três versões que divergem:
+   | Destino | O que vai |
+   |---|---|
+   | Daily de hoje | categoria 2 → `## ✅ O que fiz` · 1 (uma linha por decisão) → `## 🧭 Decisões tomadas` · 3 → `## ⏭️ Pendências / próximo passo` · páginas → `## 🔗 Páginas tocadas` |
+   | `log.md` | **uma** entrada, tipo `save` |
+   | Páginas-wiki afetadas | a atualização de conteúdo nas páginas **que esta sessão mudou** — e só nelas; reescrevendo o trecho superado, não empilhando errata |
+   | `RETOMAR-{projeto}.md` | estado atual + **a próxima ação** (uma só, concreta), no topo |
+   | `pipeline/` do projeto | **só em sessão multi-agente**: um arquivo por agente/fase com o output completo + `00-INDICE.md` |
+   | `index.md` | uma linha por página nova |
+
+   Decisão com alternativas avaliadas (1 + 5) não cabe em linha de daily: vira página `decisao` (ADR), e o daily fica só com o wikilink. Aprendizado transferível migra para `05-Conhecimento/`.
+4. **Criar o daily de hoje se ele não existir**, a partir de `Daily.agent.md`, antes de anotar. Não se pergunta — a camada de diário é núcleo.
+5. **Apresentar o plano de escrita antes de escrever.** Lista numerada com caminho de arquivo e verbo (`criar`/`atualizar`), mais o que foi **descartado do registro**. Obrigatório: sessão longa produz muita escrita, e escrever sem mostrar é o mesmo defeito de um gate que devolve booleano em vez de mostrar o que vai fazer. Pedido de ajuste → refazer o plano inteiro e mostrar de novo.
+6. **Escrever, nesta ordem:** daily → páginas-wiki → arquivos de pipeline → `index.md` → `RETOMAR` → `log.md` → **marcador de idempotência** na última linha do daily (por último: ele é a prova de que tudo terminou).
+7. **Confirmar em três linhas** e perguntar se falta algo a registrar.
+
+**Saída:** daily atualizado + N páginas-wiki + `RETOMAR` + 1 entrada de log + marcador.
+
+**Log:** entrada única, tipo `save`, com seis linhas fixas:
+```markdown
+## [YYYY-MM-DD] save | {título da sessão} — {o que mudou}
+
+**Decisões:** … → [[Página]] · **Feito:** {N} arquivos · {commits} · **Pendências:** {N} com data
+**Aprendizados:** … · **Descartado:** {opção} — recusada porque {motivo} · **Retomada:** `RETOMAR-{projeto}.md`
+```
+Categoria vazia recebe `—`: sessão sem descarte e sessão em que ninguém registrou o descarte se parecem, e a linha presente é o que as distingue.
+
+**Vetos:**
+
+| ID | Condição | Ação |
+|---|---|---|
+| V-SAVE-03 | As cinco categorias vieram vazias | **VETO** — diga que não há o que registrar e pare. Não crie página de "conversamos sobre X". |
+| V-SAVE-04 | O plano não foi apresentado | **VETO** — escrever sem mostrar não é permitido |
+| V-SAVE-05 | Um destino cai em `06-Fontes-Raw/` | **VETO absoluto** — sessão é trabalho, não fonte bruta |
+| V-SAVE-06 | Item sem arquivo de destino nomeado | **VETO do item** — corte-o ou dê destino a ele |
+| V-SAVE-07 | Afirmação não rastreável à sessão ou ao vault | **VETO parcial** — corte a afirmação |
+| V-SAVE-09 | A sessão já tem marcador | Não é veto — muda para modo ATUALIZAR |
+
+**Critério de aceite:** rodar `*save` duas vezes na mesma sessão produz **exatamente um** conjunto de registros. Segunda execução que gerou entrada de log nova falhou.
+
+## 12.2 `*save --parcial` — checkpoint sem encerrar
+
+Salva o progresso no meio de uma sessão longa. Dispare sozinho quando a sessão passou de ~2h, fechou uma decisão irreversível, ou o contexto está perto de ser limpo.
+
+| | `*save` | `*save --parcial` |
+|---|---|---|
+| Destilação | 5 categorias | 5 categorias (o critério não relaxa) |
+| Plano antes de escrever | Completo | Condensado (3-5 linhas), ainda obrigatório |
+| Daily | Todas as seções | Só `## ✅ O que fiz` e `## ⏭️ Pendências` |
+| Páginas-wiki | Cria e atualiza | **Só atualiza o que já existe** — decisão em curso vira página que nasce errada |
+| `log.md` | 1 entrada `save` | **Nenhuma** |
+| `RETOMAR` | Bloco completo | Só a linha **Próxima ação** |
+| `index.md` | Atualiza | Não toca |
+| Marcador | `estado:final` | `estado:parcial` |
+
+**Por que o parcial não escreve no log:** o `log.md` é a linha do tempo de operações concluídas e alimenta o `*resumo-semana`. Três checkpoints de uma sessão viram três entradas, e a semana passa a parecer três vezes mais produtiva do que foi. O `*save` final encontra o marcador `estado:parcial`, entra em modo ATUALIZAR, escreve **a** entrada de log e promove o marcador para `estado:final`.
+
+---
+
 ## 13. Ordem de execução numa sessão típica
 
 Para um agente iniciando trabalho num vault:
@@ -400,9 +491,10 @@ Para um agente iniciando trabalho num vault:
 1. Ler 00-Sistema/AGENTS.md          (as regras deste vault específico)
 2. Ler RETOMAR-*.md se existir        (onde a última sessão parou)
 3. Ler as últimas ~10 entradas de log.md  (o que aconteceu recentemente)
-4. Garantir que o daily de hoje existe
+4. Garantir que o daily de hoje existe — criá-lo se ainda não nasceu (a camada de diário é núcleo; o arquivo do dia é criado sem perguntar)
 5. → operar (captura passiva ligada o tempo todo)
-6. Ao encerrar: *processa-inbox e atualizar o RETOMAR
+6. Ao encerrar: *processa-inbox, depois **`*save`** — que destila a sessão e escreve o daily (o que fiz · decisões · **pendências com data** · páginas tocadas), as páginas afetadas, o log e o RETOMAR numa passada só
+   (sessão longa: `*save --parcial` a cada ~2h, sem encerrar)
 ```
 
 ---

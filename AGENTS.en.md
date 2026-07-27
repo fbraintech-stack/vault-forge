@@ -73,13 +73,17 @@ Check, in this order:
 
 ---
 
-## 4. The three layers (the model)
+## 4. The four layers (the model)
 
 | Layer | Role | Who writes | Mutability |
 |---|---|---|---|
 | **Raw sources** | The origin truth: transcripts, PDFs, documents | The human deposits | **Immutable** — protected by a git hook |
 | **Wiki** | The curated, interlinked knowledge | The AI agent | Rewritten freely |
 | **Schema** | The operating rules (`AGENTS.md` + `types.yaml`) | Human and agent, together | Co-evolution |
+| **Journal** (`07-Diario/`) | The record of the work: what was done, what was decided, **what is still pending** and the pages touched | Human and agent | Appended throughout the day |
+
+**All four are core.** None is derived from the interview. The journal ships in every vault, including
+the minimal one: the interview discovers **what needs to be in it** and **at what rhythm**, never whether it exists.
 
 **Golden rule:** when the source and the wiki diverge, **update the wiki** and record the divergence.
 The source is untouchable. Do not "fix" it — it is what was said, not what should have been said.
@@ -102,7 +106,7 @@ The source is untouchable. Do not "fix" it — it is what was said, not what sho
 
 - **Methodology and conceptual model** → [`docs/en/01-methodology.md`](docs/en/01-methodology.md)
 - **Folder architecture** → [`docs/en/02-architecture.md`](docs/en/02-architecture.md)
-- **Canonical operations** (ingest, query, lint…) → [`docs/en/03-operations.md`](docs/en/03-operations.md)
+- **Canonical operations** (ingest, query, lint, save…) → [`docs/en/03-operations.md`](docs/en/03-operations.md)
 - **Conventions** (names, dates, links, tags, log) → [`docs/en/04-conventions.md`](docs/en/04-conventions.md)
 - **Stack and plugins** → [`docs/en/05-stack-and-plugins.md`](docs/en/05-stack-and-plugins.md)
 - **Setup process** → [`docs/en/06-setup-process.md`](docs/en/06-setup-process.md)

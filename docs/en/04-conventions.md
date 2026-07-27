@@ -32,7 +32,7 @@ publico-alvo: AI agent that writes inside a Memex vault
 
 | Type | Pattern | Example (fictional) |
 |---|---|---|
-| Daily | `YYYY-MM-DD.md` | `2026-03-04.md` |
+| Daily | `YYYY-MM-DD.md` — **flat, no per-year subfolder** (see section 2) | `2026-03-04.md` |
 | Weekly summary | `YYYY-W##.md` (ISO week, 2 digits) | `2026-W10.md` |
 | Dated source | `YYYY-MM-DD - {Origin} - {Subject} ({format}).md` | `2026-03-04 - Reuniao de Alinhamento - Fluxo de Agendamento (transcricao).md` |
 | Meeting | `YYYY-MM-DD - {Type} {Participants} ({subject}).md` | `2026-03-04 - Alinhamento Coordenacao + Consultoria (fluxo de agendamento).md` |
@@ -47,6 +47,14 @@ publico-alvo: AI agent that writes inside a Memex vault
 ## 2. Dates
 
 - One format across the whole vault: **`YYYY-MM-DD`**. In frontmatter, in file names, in prose, in the log.
+
+> 🔒 **For the dailies, that format is a functional requirement — not an aesthetic preference.**
+>
+> The date format configured in `daily-notes.json` must be **`YYYY-MM-DD`, flat, with no folder prefix**. With a format that embeds folders (`YYYY/YYYY-MM-DD`, `YYYY/MMMM/YYYY-MMM-DD`), there are reports that the **`Daily notes: Open previous/next daily note` commands disappear from the Command Palette** — and since the journal is mandatory in this kit, losing native day-to-day navigation is not a cosmetic detail.
+>
+> Anyone wanting dailies split into per-year subfolders is trading native navigation for folder organization. **You don't need that trade:** the grouping by year and month comes from the temporal navigation `.base`, without touching the format. See `05-stack-and-plugins.md`, section 4b.
+>
+> ❓ **Not verified:** whether the bug still occurs on Obsidian 1.12.7. Reported in the official forum's *Bug graveyard*, with no resolution status. The rule is conservative.
 - Time, when needed: **`HH:MM`** in 24h.
 - Week: **ISO**, `YYYY-W##` (`##` always two digits: `2026-W07`, not `2026-W7`).
 - Relative dates ("last week", "yesterday") **never** go into a wiki page — resolve them to the absolute date before writing. A page is read months later; "yesterday" does not survive.

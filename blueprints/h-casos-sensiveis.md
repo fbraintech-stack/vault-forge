@@ -107,8 +107,8 @@ vault/
 │   ├── Docs-Cliente/                    [imutavel]  R-RAW-01 (documento/exame/peça)
 │   ├── Transcricoes/                    [imutavel]  T1 — só se grava
 │   └── Diversos/                        [imutavel]
-├── 07-Diario/                           [diario]    R-PASTA-07 (dias de atendimento fixos)
-│   └── Resumos/                         [diario]    derivado da cadência
+├── 07-Diario/                           [diario]    R-OBR-08 — NÚCLEO, sempre
+│   └── Resumos/                         [diario]    R-PASTA-07 — derivado da cadência
 ├── index.md                             [wiki]      R-OBR-06 — sem dado identificável
 └── log.md                               [wiki]      R-OBR-07 — sem dado identificável
 ```
@@ -158,12 +158,19 @@ A *regra de sigilo* não é uma operação executável: é uma restrição que s
 
 | Item | Valor típico em H |
 |---|---|
-| `daily_notes` | `true` quando há dias fixos de atendimento |
+| `daily_notes` | **`true` — sempre** (`R-OBR-08`). Com dias fixos de atendimento o ritmo é diário; fora deles, por sessão |
 | `weekly_notes` | `false` |
 | `resumo_periodico` | `semanal`, na **véspera** do primeiro dia de atendimento da semana |
 | `gatilho` | Preparo pré-atendimento: o resumo lista os casos do dia seguinte com o estado vigente |
 
 O resumo é a peça que mais gera valor aqui — é literalmente o preparo da H2, gerado sozinho. E é também a peça mais sensível: nunca deve conter nome real.
+
+
+> **O diário é núcleo, não opção.** `07-Diario/` + o tipo `daily` entram em **todo** vault gerado pelo kit (`R-OBR-08`), do mais completo ao mínimo. Nenhuma pergunta da entrevista decide se ele existe — P0.5 e o ramo decidem **o ritmo** e **o conteúdo** do registro. Motivo: o vault não serve só para não perder dado; serve para organizar o projeto, pesquisar e **saber o que falta**. O diário é o instrumento dessa terceira função.
+>
+> **O que o registro guarda em H:** o atendimento do dia **referenciado por código, nunca por nome**, a conduta decidida e a pendência do caso com data de retomada. ⚠️ O diário herda a regra de sensibilidade do arquétipo: nada identificável entra — nem em pendência, nem no inbox rápido.
+>
+> **Se P0.5 vier sem compromisso fixo:** o diário **continua existindo**. O que cai é o resumo periódico automático (`07-Diario/Resumos/`, `R-PASTA-07`, derivado de `cadencia.resumo_periodico`) e o registro passa a ser **por sessão de trabalho** em vez de por dia de calendário. A pendência com data (`- [ ] ... 📅 YYYY-MM-DD`) é obrigatória nos dois ritmos.
 
 ---
 
@@ -175,7 +182,7 @@ O resumo é a peça que mais gera valor aqui — é literalmente o preparo da H2
 | Teto que bloqueia | **7** |
 | Teto de plugins | **5** |
 
-> `nivel_tecnico: iniciante` ⇒ **máximo 4 plugins**, cortando de baixo para cima na ordem `templater → bases → calendar → obsidian-git → quickadd → kanban → tasks → excalidraw → spaced-repetition`. Prevalece sobre o teto do arquétipo (C-P06).
+> `nivel_tecnico: iniciante` ⇒ **máximo 4 plugins**, cortando de baixo para cima na ordem `templater → bases → obsidian-git → tasks → excalidraw → quickadd → calendar → kanban → spaced-repetition`. Prevalece sobre o teto do arquétipo (C-P06).
 
 ---
 

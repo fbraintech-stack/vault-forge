@@ -2,7 +2,7 @@
 /**
  * validate-perfil.mjs — validador da F1 do Memex Vault Kit
  *
- * Implementa os 24 checks C-P01..C-P24 do protocolo de entrevista adaptativa v2.0
+ * Implementa os 25 checks C-P01..C-P25 do protocolo de entrevista adaptativa v3.1
  * (_pesquisa/06-entrevista-adaptativa-v2.md, secoes 4.6, 4.7, 4.8, 5.x, 6.x e 7.3).
  *
  * Node >= 18. ESM puro. Zero dependencias externas. Sem rede.
@@ -20,7 +20,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 
-export const EXECUTOR_VERSION = '2.0.0';
+export const EXECUTOR_VERSION = '3.1.0';
 
 /* ------------------------------------------------------------------ *
  * 1. Parser de YAML (subset documentado)
@@ -266,18 +266,23 @@ export function parseYaml(text) {
  * ------------------------------------------------------------------ */
 
 const TETOS = {
-  A: { alvo: 8, teto: 12, plugins: 8, minimo_ramo: 4 },
+  // minimo_ramo alinhado a tabela da v3.1 (secao 3.0): A caiu de 4 para 3 e E de 3 para 2,
+  // porque a antiga A4 foi absorvida pela P2 e a A5 foi eliminada.
+  A: { alvo: 8, teto: 12, plugins: 8, minimo_ramo: 3 },
   B: { alvo: 7, teto: 10, plugins: 7, minimo_ramo: 3 },
   C: { alvo: 6, teto: 8, plugins: 6, minimo_ramo: 3 },
   D: { alvo: 6, teto: 8, plugins: 6, minimo_ramo: 3 },
-  E: { alvo: 4, teto: 5, plugins: 4, minimo_ramo: 3 },
+  E: { alvo: 4, teto: 5, plugins: 4, minimo_ramo: 2 },
   F: { alvo: 6, teto: 8, plugins: 6, minimo_ramo: 3, por_cliente: true },
   G: { alvo: 6, teto: 8, plugins: 5, minimo_ramo: 2 },
   H: { alvo: 6, teto: 7, plugins: 5, minimo_ramo: 3 },
   I: { alvo: 5, teto: 6, plugins: 4, minimo_ramo: 3 },
 };
 
-const CAMADA_0 = ['P0.1', 'P0.2', 'P0.3', 'P0.4', 'P0.5', 'P0.6', 'P0.7'];
+const CAMADA_0 = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7'];
+// v2.1 numerava a Camada 0 como P0.1..P0.7. Sao as mesmas 7 perguntas (M-5), so mudou o rotulo:
+// aceitar os dois evita reprovar cobertura por causa de nomenclatura.
+const CAMADA_0_ALIAS = {P1: 'P0.1', P2: 'P0.2', P3: 'P0.3', P4: 'P0.4', P5: 'P0.5', P6: 'P0.6', P7: 'P0.7'};
 
 const ZONAS = ['schema', 'imutavel', 'wiki', 'inbox', 'diario'];
 
@@ -289,8 +294,8 @@ const PLUGINS_CATALOGO = {
   'obsidian-git': { gatilho: 'P0.7 quer git', chaves: ['auto_commit_min', 'push_automatico', 'mensagem_padrao'] },
   quickadd: { gatilho: '>= 3 tipos de alta frequencia', chaves: ['atalhos'] },
   'obsidian-kanban': { gatilho: 'C2 com >= 3 etapas ou A2 com triagem', chaves: ['board_path', 'colunas'] },
-  'obsidian-tasks-plugin': { gatilho: 'citou tarefa dentro de nota', chaves: ['global_filter'] },
-  'obsidian-excalidraw-plugin': { gatilho: 'citou desenhar/mapa/diagrama', chaves: ['pasta'] },
+  'obsidian-tasks-plugin': { gatilho: 'stack padrao (ESSENCIAL desde 2026-07-26)', chaves: ['global_filter'] },
+  'obsidian-excalidraw-plugin': { gatilho: 'stack padrao (ESSENCIAL desde 2026-07-26)', chaves: ['pasta'] },
   'spaced-repetition': { gatilho: 'I3 = revisa', chaves: ['decks'] },
 };
 
@@ -313,7 +318,8 @@ const CAMPOS_OBRIGATORIOS_ENTREVISTA = [
   'trindade.decisao.confianca',
   'trindade.cadencia.confianca',
   'entidades',
-  'dores',
+  'funcoes',
+  'diario.ritmo',
   'criterio_de_sucesso',
   'sensibilidade.dado_sensivel',
   'lastro',
@@ -526,6 +532,11 @@ function derivar(ctx) {
     componentes_default: defaults.length,
     densidade_default: Number(densidade.toFixed(4)),
     trindade_completa: trindadeCompleta(ctx).completa,
+    // v3.1: os tres numeros do eixo novo — funcao primaria, ritmo do diario e quantas secoes
+    // o daily tem. Conferiveis a mao contra o testemunho, que e para o que os derivados servem.
+    funcao_primaria: (arr(get(e, 'funcoes')).find((f) => f && Number(f.rank) === 1) || {}).id || null,
+    diario_ritmo: get(e, 'diario.ritmo') || null,
+    diario_secoes: arr(get(e, 'diario.secoes')).length,
     cobertura: null, // preenchido pelo C-P19
   };
 }
@@ -571,15 +582,22 @@ function verificarCitacao(ctx, citacao, transcricaoN, ondeLabel) {
   if (!linha) {
     return { ok: false, msg: `${ondeLabel}: transcricao_n=${transcricaoN} nao existe em transcricao.jsonl. Corrija: use o "n" real da linha que contem a resposta citada.` };
   }
-  const resposta = String(linha.resposta_literal == null ? '' : linha.resposta_literal);
-  if (resposta.includes(String(citacao))) return { ok: true, linha };
+  // Regra de comprimento minimo (anti-trivialidade, secao 7.3): citacao: "e" passaria em
+  // qualquer resposta e daria lastro humano a qualquer componente.
+  const norm = normalizar(citacao);
+  if (norm.length < 12 || norm.split(' ').filter(Boolean).length < 2) {
+    return { ok: false, msg: `${ondeLabel}: a citacao "${citacao}" e curta demais para servir de lastro (minimo: 12 caracteres e 2 palavras depois de normalizar). Corrija: cite um trecho que identifique a fala, ou reclassifique o componente como origem.tipo: default.` };
+  }
 
-  const outra = ctx.transcricao.find((l) => String(l.resposta_literal || '').includes(String(citacao)));
+  const resposta = String(linha.resposta_literal == null ? '' : linha.resposta_literal);
+  // Comparacao normalizada nos DOIS lados (secao 7.3): NFC -> minusculas -> sem diacriticos ->
+  // espacos colapsados. Transcricao real sai sem acento e com espaco irregular; exigir byte a byte
+  // reprovaria o testemunho por causa da digitacao, nao do conteudo.
+  if (normalizar(resposta).includes(norm)) return { ok: true, linha };
+
+  const outra = ctx.transcricao.find((l) => normalizar(l.resposta_literal).includes(norm));
   if (outra) {
     return { ok: false, msg: `${ondeLabel}: a citacao "${citacao}" NAO esta na resposta n=${transcricaoN} (id ${linha.id}), mas esta na linha n=${outra.n} (id ${outra.id}). Corrija: troque transcricao_n para ${outra.n}.` };
-  }
-  if (normalizar(resposta).includes(normalizar(citacao))) {
-    return { ok: false, msg: `${ondeLabel}: a citacao "${citacao}" so bate com a resposta n=${transcricaoN} depois de normalizar acentos/espacos. A regra exige substring EXATA. Corrija: copie e cole o trecho da resposta_literal, sem reescrever.` };
   }
   return { ok: false, msg: `${ondeLabel}: a citacao "${citacao}" nao e substring de nenhuma resposta_literal da transcricao (verificado contra n=${transcricaoN}, id ${linha.id}). Corrija: use as palavras exatas da pessoa, ou reclassifique o componente como origem.tipo: default (lembrando que default conta para a densidade do C-P20).` };
 }
@@ -588,12 +606,22 @@ function resolverDerivaDe(ctx, alvo) {
   const c = ctx.contrato || {};
   const s = String(alvo == null ? '' : alvo).trim();
   if (s === '') return false;
-  const m = s.match(/^([a-z_]+)\[(.+)\]$/i);
+  // aceita tanto `grupo[chave]` quanto o caminho aninhado `grupo[chave].campo[valor]`
+  // (ex.: tipos[daily].secoes_do_corpo[## Inbox rapido]) — resolve o componente base e,
+  // quando ha campo, confere que o campo existe nele.
+  const m = s.match(/^([a-z_]+)\[([^\]]+)\](.*)$/i);
   if (m) {
     const grupo = m[1];
     const chave = m[2];
+    const resto = m[3];
     const lista = arr(c[grupo]);
-    return lista.some((x) => x && (String(x.path) === chave || String(x.id) === chave || String(x.comando) === chave || String(x.comando) === `*${chave}`));
+    const base = lista.find((x) => x && (String(x.path) === chave || String(x.id) === chave || String(x.comando) === chave || String(x.comando) === `*${chave}`));
+    if (!base) return false;
+    if (resto === '') return true;
+    const campo = resto.replace(/^\./, '').split('[')[0];
+    if (campo === '') return true;
+    const v = base[campo];
+    return v !== undefined && v !== null;
   }
   const v = get(c, s);
   if (Array.isArray(v)) return v.length > 0;
@@ -621,14 +649,16 @@ const CHECKS = [
       const ids = new Set(t.map((l) => String(l.id)));
       const falhas = [];
 
-      const c0Faltando = CAMADA_0.filter((q) => !ids.has(q));
+      const c0Faltando = CAMADA_0.filter((q) => !ids.has(q) && !ids.has(CAMADA_0_ALIAS[q]));
       if (c0Faltando.length) {
         falhas.push(`faltam perguntas da Camada 0: ${c0Faltando.join(', ')}. Corrija: retome a entrevista e faca essas perguntas com o texto literal da secao 2.`);
       }
 
       const textoTudo = t.map((l) => normalizar(l.resposta_literal)).join(' | ');
-      const respP03 = normalizar((t.find((l) => l.id === 'P0.3') || {}).resposta_literal);
-      const respP05 = normalizar((t.find((l) => l.id === 'P0.5') || {}).resposta_literal);
+      // v3.1: as fontes sao descritas na P2 e o ritmo na P5. v2.1: P0.3 e P0.5.
+      const respostaDe = (...idsQ) => normalizar((t.find((l) => idsQ.includes(String(l.id))) || {}).resposta_literal);
+      const respP03 = respostaDe('P2', 'P0.3');
+      const respP05 = respostaDe('P5', 'P0.5');
       const gatilhadas = [];
       if (GATILHO_T1.some((g) => respP03.includes(normalizar(g)))) gatilhadas.push('T1');
       if (GATILHO_T2.some((g) => respP05.includes(normalizar(g)))) gatilhadas.push('T2');
@@ -798,7 +828,7 @@ const CHECKS = [
       const limiteArq = d.teto_plugins_arquetipo;
       const limite = nivel === 'iniciante' ? Math.min(4, limiteArq == null ? 4 : limiteArq) : (limiteArq == null ? n : limiteArq);
       if (n > limite) {
-        return bloqueia(`${n} plugins com limite ${limite} (nivel_tecnico=${nivel}). Corrija: corte ${n - limite} plugin(s) pela ordem inversa da secao 5.5 (spaced-repetition -> excalidraw -> tasks -> kanban -> quickadd -> git -> calendar -> bases -> templater) e registre cada corte em excluidos[] com motivo_classe: fora_do_teto.`);
+        return bloqueia(`${n} plugins com limite ${limite} (nivel_tecnico=${nivel}). Corrija: corte ${n - limite} plugin(s) pela ordem inversa da secao 5.5 (spaced-repetition -> kanban -> calendar -> quickadd -> excalidraw -> tasks -> git -> bases -> templater) e registre cada corte em excluidos[] com motivo_classe: fora_do_teto.`);
       }
       return ok(`nivel_tecnico=${nivel}, ${n} plugins (limite ${limite})`);
     },
@@ -824,19 +854,77 @@ const CHECKS = [
     },
   },
 
-  /* ---------------- C-P08 — daily notes sem gatilho ----------------- */
+  /* -------- C-P08 — camada de diario e nucleo obrigatorio (R-OBR-08) -------- */
   {
     id: 'C-P08',
-    titulo: 'Daily notes exigem cadencia diaria ou semanal',
+    titulo: 'Camada de diario e nucleo irredutivel',
     severidade: 'BLOQUEIO',
     fn(ctx) {
-      const daily = get(ctx.contrato, 'cadencia.daily_notes') === true;
       const tipo = get(ctx.entrevista, 'trindade.cadencia.tipo');
-      if (!daily) return ok(`daily_notes=false; cadencia.tipo=${tipo}`);
-      if (!['diaria', 'semanal'].includes(String(tipo))) {
-        return bloqueia(`cadencia.daily_notes=true mas trindade.cadencia.tipo="${tipo}". Corrija: desligue daily_notes (sem compromisso fixo, daily vira 60 arquivos vazios) ou corrija a cadencia se a pessoa realmente tem ritmo diario/semanal.`);
+      const falhas = [];
+
+      // M-2 (v3.0): `cadencia.daily_notes` NAO existe mais. O diario nao e opcao de cadencia —
+      // o ritmo de ESCRITA vive em `diario.ritmo`, e a pasta existe sempre.
+      if (get(ctx.contrato, 'cadencia.daily_notes') !== undefined) {
+        falhas.push('o contrato ainda tem "cadencia.daily_notes". Corrija: apague o campo — ele foi removido na v3.0. O diario nao e opcao de cadencia; o ritmo de escrita vive em diario.ritmo no testemunho');
       }
-      return ok(`daily_notes=true com cadencia.tipo=${tipo}`);
+
+      const ritmo = get(ctx.entrevista, 'diario.ritmo');
+      if (!['diario', 'por_sessao'].includes(String(ritmo))) {
+        falhas.push(`diario.ritmo="${ritmo}" em 01-entrevista.yaml. Corrija: use "diario" (nota todo dia util) ou "por_sessao" (nota sob demanda, so nos dias com trabalho) — a P6 e a P5 dao a resposta`);
+      }
+
+      const pastaDiario = arr(ctx.contrato.pastas).find((p) => p && p.zona === 'diario');
+      if (!pastaDiario) falhas.push('nenhuma pasta com zona: diario em pastas[]');
+
+      // R-OBR-08: o diario e nucleo, entao a origem dele e "obrigatorio" — igual a
+      // 06-Fontes-Raw/ e 00-Sistema/. Derivar da entrevista e o erro que este check pega.
+      if (pastaDiario) {
+        const origemDiario = String(get(pastaDiario, 'origem.tipo'));
+        if (origemDiario !== 'obrigatorio') {
+          falhas.push(
+            `a pasta de diario "${pastaDiario.path}" tem origem.tipo="${origemDiario}". ` +
+            'Corrija: troque o bloco inteiro por origem: {tipo: obrigatorio, regra: "R-OBR-08"} e apague a citacao, o pergunta_id, o transcricao_n e o confianca — nada disso se aplica a componente que nao foi escolhido'
+          );
+        }
+      }
+
+      const tipoDaily = arr(ctx.contrato.tipos).find((t) => t && String(t.id) === 'daily');
+      if (!tipoDaily) {
+        falhas.push('o tipo "daily" nao existe em tipos[]');
+      } else {
+        const origemDaily = String(get(tipoDaily, 'origem.tipo'));
+        if (origemDaily !== 'obrigatorio') {
+          falhas.push(
+            `o tipo "daily" tem origem.tipo="${origemDaily}". ` +
+            'Corrija: troque por origem: {tipo: obrigatorio, regra: "R-OBR-08"} — a §7.1 lista "07-Diario/ + tipo daily + template Daily" como um componente obrigatorio so'
+          );
+        }
+      }
+
+      // v3.1: as secoes do corpo do daily saem da P6 — de 1 a 5, nunca vazio nem inchado.
+      if (tipoDaily) {
+        const secoes = arr(get(tipoDaily, 'secoes_do_corpo'));
+        if (secoes.length < 1 || secoes.length > 5) {
+          falhas.push(`tipos[daily].secoes_do_corpo tem ${secoes.length} entrada(s). Corrija: de 1 a 5 secoes, tiradas da resposta da P6 ("o que precisa estar no registro do dia") — sem secao o daily e uma folha em branco; com mais de 5 vira formulario`);
+        }
+      }
+
+      // resumo periodico exige ritmo de calendario declarado na Trindade
+      const resumo = get(ctx.contrato, 'cadencia.resumo_periodico');
+      if (resumo != null && String(resumo) !== 'nenhum' && !['diaria', 'semanal', 'mensal'].includes(String(tipo))) {
+        falhas.push(`cadencia.resumo_periodico="${resumo}" com trindade.cadencia.tipo="${tipo}". Corrija: resumo periodico exige ritmo de calendario (diaria, semanal ou mensal); sem isso, desligue o resumo`);
+      }
+
+      const excluido = arr(ctx.contrato.excluidos).find((e) => e && /07-Diario|diario|daily/i.test(String(e.item || e.id || '')));
+      if (excluido) {
+        falhas.push(`a camada de diario aparece em excluidos[] ("${excluido.item || excluido.id}")`);
+      }
+
+      if (falhas.length) {
+        return bloqueia(`${falhas.join('; ')}. Corrija: a camada de diario e nucleo irredutivel (R-OBR-08), como 06-Fontes-Raw/, index.md e log.md. Ela entra em TODO vault, inclusive no minimo, e nao e derivada da entrevista — a cadencia define o RITMO do registro (por dia de calendario x por sessao de trabalho), nunca a existencia do diario. Um vault nao serve so para nao perder dado: serve para saber o que falta fazer, e o diario e a unica camada que responde isso.`);
+      }
+      return ok(`camada de diario presente com origem obrigatoria (R-OBR-08), na pasta e no tipo; ritmo=${ritmo}; ${arr(get(tipoDaily, 'secoes_do_corpo')).length} secoes do corpo`);
     },
   },
 
@@ -991,7 +1079,12 @@ const CHECKS = [
         if (!doc) continue;
         if (String(doc.schema) !== schema) falhas.push(`${nome}: schema="${doc.schema}", esperado "${schema}"`);
         const v = doc.schema_versao;
-        if (!(String(v) === '2.0' || Number(v) === 2)) falhas.push(`${nome}: schema_versao="${v}", esperado "2.0"`);
+        if (!(String(v) === '3.0' || Number(v) === 3)) {
+          const dica = (String(v) === '2.0' || Number(v) === 2)
+            ? ' (artefato da v2.1: migre para o schema v3.1 — funcoes[] no lugar de dores[], bloco diario{}, cadencia.daily_notes removido)'
+            : '';
+          falhas.push(`${nome}: schema_versao="${v}", esperado "3.0"${dica}`);
+        }
         if (doc.run_id && ctx.run && ctx.run.run_id && String(doc.run_id) !== String(ctx.run.run_id)) {
           falhas.push(`${nome}: run_id="${doc.run_id}" diverge de 00-run.yaml ("${ctx.run.run_id}")`);
         }
@@ -1000,9 +1093,9 @@ const CHECKS = [
       if (semCampo.length) falhas.push(`${semCampo.length} linha(s) de transcricao.jsonl sem n/fase/id/texto_enviado/resposta_literal`);
 
       if (falhas.length) {
-        return bloqueia(`${falhas.join('; ')}. Corrija: os artefatos do run precisam fazer parse e declarar schema/schema_versao 2.0 — sem isso nenhuma fase seguinte consegue ler o run.`);
+        return bloqueia(`${falhas.join('; ')}. Corrija: os artefatos do run precisam fazer parse e declarar schema/schema_versao 3.0 — sem isso nenhuma fase seguinte consegue ler o run.`);
       }
-      return ok('4 YAML fazem parse; schema_versao 2.0');
+      return ok('4 YAML fazem parse; schema_versao 3.0');
     },
   },
 
@@ -1200,32 +1293,42 @@ const CHECKS = [
   /* ---------------- C-P18 — criterio de sucesso --------------------- */
   {
     id: 'C-P18',
-    titulo: 'Criterio de sucesso verificavel ligado a uma dor',
+    titulo: 'Criterio de sucesso ligado a uma funcao do vault',
     severidade: 'BLOQUEIO',
     fn(ctx) {
       const cs = arr(get(ctx.entrevista, 'criterio_de_sucesso'));
-      const dores = new Set(arr(get(ctx.entrevista, 'dores')).map((d) => d && String(d.id)));
+      // M-3 (v3.0): o eixo virou de DOR para FUNCAO. dores[] nao existe mais.
+      const funcoes = arr(get(ctx.entrevista, 'funcoes'));
+      const idsFuncao = new Set(funcoes.map((f) => f && String(f.id)));
+      const primaria = funcoes.find((f) => f && Number(f.rank) === 1);
       if (cs.length === 0) {
-        return bloqueia('nenhum criterio_de_sucesso em 01-entrevista.yaml. Corrija: toda dor prioritaria vira uma frase verificavel de sucesso (secao 6.2) — e o que a F8 vai medir.');
+        return bloqueia('nenhum criterio_de_sucesso em 01-entrevista.yaml. Corrija: cada funcao que o vault precisa cumprir vira uma frase verificavel de sucesso, comecando pela de rank 1 — e o que a F8 vai medir.');
       }
       const falhas = [];
       let validos = 0;
       cs.forEach((c, i) => {
         const faltando = ['enunciado', 'medida', 'alvo', 'horizonte'].filter((k) => !c || !c[k]);
         if (faltando.length) falhas.push(`criterio_de_sucesso[${i}] (${c && c.id}) sem ${faltando.join(', ')}`);
-        if (!c || !c.deriva_de || !dores.has(String(c.deriva_de))) {
-          falhas.push(`criterio_de_sucesso[${i}] (${c && c.id}) com deriva_de="${c && c.deriva_de}" que nao aponta para nenhuma dor`);
+        if (!c || !c.deriva_de || !idsFuncao.has(String(c.deriva_de))) {
+          falhas.push(`criterio_de_sucesso[${i}] (${c && c.id}) com deriva_de="${c && c.deriva_de}", que nao e id de nenhuma entrada de funcoes[]. Corrija: aponte para uma das funcoes declaradas na P3 (ex.: F-FAZER, F-ORG, F-PESQ, F-CONT)`);
         }
-        if (faltando.length === 0 && c && dores.has(String(c.deriva_de))) validos++;
+        if (faltando.length === 0 && c && idsFuncao.has(String(c.deriva_de))) validos++;
       });
+
+      // v3.1: a funcao de rank 1 e a que define onde a estrutura ganha profundidade —
+      // ficar sem criterio para ela e nao ter como medir o que o vault existe para fazer.
+      if (!primaria) {
+        falhas.push('funcoes[] nao tem nenhuma entrada com rank: 1. Corrija: a P3 ordena as funcoes; a primeira e obrigatoria');
+      } else if (!cs.some((c) => c && String(c.deriva_de) === String(primaria.id) && ['enunciado', 'medida', 'alvo', 'horizonte'].every((k) => c[k]))) {
+        return bloqueia(`nenhum criterio_de_sucesso completo aponta para a funcao de rank 1 ("${primaria.id}" — ${primaria.label || 'sem label'}). Corrija: o criterio da funcao primaria e OBRIGATORIO (C-P18, v3.1); sem ele nao ha como medir o que o vault existe para fazer.`);
+      }
       if (validos === 0) {
-        return bloqueia(`${falhas.join('; ')}. Corrija: e preciso pelo menos 1 criterio completo (enunciado, medida, alvo, horizonte) ligado a um id de dores[].`);
+        return bloqueia(`${falhas.join('; ')}. Corrija: e preciso pelo menos 1 criterio completo (enunciado, medida, alvo, horizonte) ligado a um id de funcoes[].`);
       }
       if (falhas.length) {
         return aviso(`${validos} criterio(s) completo(s), mas: ${falhas.join('; ')}`);
       }
-      const p = cs[0];
-      return ok(`${p.id} ligado a ${p.deriva_de}, com medida, alvo e horizonte`);
+      return ok(`${cs.length} criterio(s), todos ligados a funcoes[]; a funcao de rank 1 (${primaria.id}) tem o seu`);
     },
   },
 
@@ -1248,8 +1351,9 @@ const CHECKS = [
     severidade: 'AVISO / BLOQUEIO na 2a ocorrencia',
     fn(ctx, d) {
       const violacoes = [];
-      if (d.perguntas_descoberta > 18) {
-        violacoes.push(`${d.perguntas_descoberta} perguntas de descoberta (teto 18). Corrija: pare a entrevista no teto e aplique a regra 4.6 (corte) — teto estourado com Trindade aberta forca modo minimo (M3).`);
+      // M-4 (v3.1): teto 12, alvo 9. O teto BLOQUEIA sozinho; o alvo so aconselha.
+      if (d.perguntas_descoberta > 12) {
+        return bloqueia(`${d.perguntas_descoberta} perguntas de descoberta, acima do teto de 12. Corrija: a entrevista tinha que ter parado no teto — as 7 da Camada 0 mais no maximo 5 de ramo/aprofundamento. Teto estourado com Trindade aberta forca modo minimo (M3); se este e um run da v2.1 (teto 18), ele precisa ser reemitido no formato v3.1, nao revalidado.`);
       }
       if (d.perguntas_ajuste > 6) {
         violacoes.push(`${d.perguntas_ajuste} perguntas de ajuste (teto 6 no total). Corrija: encerre a rodada e reapresente em vez de continuar perguntando.`);
@@ -1266,7 +1370,10 @@ const CHECKS = [
       }
       const maxRodada = Object.values(porRodada).reduce((a, b) => Math.max(a, b), 0);
       if (violacoes.length === 0) {
-        return ok(`${d.perguntas_descoberta}/18 descoberta; ${d.perguntas_ajuste}/6 ajuste; max ${maxRodada} por rodada`);
+        if (d.perguntas_descoberta > 9) {
+          return aviso(`${d.perguntas_descoberta}/12 perguntas de descoberta: dentro do teto (12), acima do alvo (9). O teto bloqueia, o alvo aconselha — vale mencionar na confirmacao`);
+        }
+        return ok(`${d.perguntas_descoberta}/12 descoberta (alvo 9); ${d.perguntas_ajuste}/6 ajuste; max ${maxRodada} por rodada`);
       }
       if (violacoes.length === 1) return aviso(violacoes[0]);
       return bloqueia(`2 ou mais estouros de orcamento: ${violacoes.join(' | ')}`);
@@ -1367,9 +1474,49 @@ const CHECKS = [
       return ok(`git.ativo=${ativo}; enforcement=${enf}`);
     },
   },
+  /* -------- C-P25 — `por_sessao` como mecanismo, nao como rotulo (M-6) ------ */
+  {
+    id: 'C-P25',
+    titulo: 'Mecanismo do ritmo por_sessao',
+    severidade: 'BLOQUEIO',
+    fn(ctx) {
+      const ritmo = String(get(ctx.entrevista, 'diario.ritmo'));
+      if (ritmo !== 'por_sessao') {
+        return ok(`diario.ritmo=${ritmo}: a regra de coerencia do por_sessao nao se aplica`);
+      }
+
+      const falhas = [];
+
+      // 1. o nucleo Daily Notes nao pode pre-criar nota nenhuma
+      const calendar = arr(ctx.contrato.plugins).find((p) => p && String(p.id) === 'calendar');
+      if (calendar) {
+        const autoCreate = get(calendar, 'config.auto_create');
+        if (autoCreate !== false) {
+          falhas.push(`plugins[calendar].config.auto_create=${autoCreate === undefined ? 'ausente' : autoCreate}. Corrija: com ritmo por_sessao ele tem que ser false — ligado, o Obsidian cria a nota ao abrir o app e produz exatamente os arquivos vazios que o por_sessao existe para evitar`);
+        }
+      }
+
+      // 2. quem escreve no diario tem que criar a nota antes de apender
+      for (const comando of ['capture_passiva', '*salva']) {
+        const op = arr(ctx.contrato.operacoes).find((o) => o && String(o.comando) === comando);
+        if (!op) {
+          falhas.push(`a operacao "${comando}" nao existe em operacoes[]. Corrija: com ritmo por_sessao, ela e uma das duas que escrevem na zona diario e precisa existir`);
+          continue;
+        }
+        if (!arr(op.fluxo).map(String).includes('criar_daily_se_ausente')) {
+          falhas.push(`operacoes[${comando}].fluxo nao comeca por "criar_daily_se_ausente". Corrija: sem esse passo a captura apende num arquivo que pode nao existir — o ritmo por_sessao nao pre-cria nada`);
+        }
+      }
+
+      if (falhas.length) {
+        return bloqueia(`${falhas.join(' | ')}. Regra de coerencia da secao 5.7.1: enum que nao muda saida nenhuma e rotulo, nao configuracao. "por_sessao" so significa alguma coisa se o auto-create estiver desligado E as duas operacoes de escrita criarem a nota quando ela faltar.`);
+      }
+      return ok('ritmo por_sessao com mecanismo completo: calendar.auto_create=false e criar_daily_se_ausente em capture_passiva e *salva');
+    },
+  },
 ];
 
-const ORDEM_SAIDA = ['C-P19', 'C-P01', 'C-P02', 'C-P03', 'C-P04', 'C-P05', 'C-P06', 'C-P07', 'C-P08', 'C-P09', 'C-P10', 'C-P11', 'C-P12', 'C-P13', 'C-P14', 'C-P15', 'C-P16', 'C-P17', 'C-P18', 'C-P20', 'C-P21', 'C-P22', 'C-P23', 'C-P24'];
+const ORDEM_SAIDA = ['C-P19', 'C-P01', 'C-P02', 'C-P03', 'C-P04', 'C-P05', 'C-P06', 'C-P07', 'C-P08', 'C-P09', 'C-P10', 'C-P11', 'C-P12', 'C-P13', 'C-P14', 'C-P15', 'C-P16', 'C-P17', 'C-P18', 'C-P20', 'C-P21', 'C-P22', 'C-P23', 'C-P24', 'C-P25'];
 
 /* ------------------------------------------------------------------ *
  * 8. Execucao
@@ -1383,7 +1530,7 @@ export function validar(runDir, opcoes = {}) {
 
   const soUm = opcoes.check ? String(opcoes.check).toUpperCase() : null;
   if (soUm && !porId[soUm]) {
-    throw new UsageError(`Check desconhecido: ${soUm}\nCorrija: use um id de C-P01 a C-P24.`);
+    throw new UsageError(`Check desconhecido: ${soUm}\nCorrija: use um id de C-P01 a C-P25.`);
   }
 
   const executar = (check) => {
@@ -1521,7 +1668,7 @@ function main(argv) {
         '  --run <dir>     diretorio _kit/runs/<run_id>/ a validar (tambem aceito como argumento posicional)\n' +
         '  --json          saida estruturada (schema memex-kit/validacao)\n' +
         '  --strict        avisos passam a contar como bloqueios\n' +
-        '  --check=<id>    roda somente um check (C-P01 .. C-P24)\n' +
+        '  --check=<id>    roda somente um check (C-P01 .. C-P25)\n' +
         '  --write         grava validacao-rev<N>.json dentro do run\n\n' +
         '  Exit codes: 0 = sem bloqueio · 1 = ha bloqueio · 2 = erro de uso/arquivo ausente\n\n'
       );

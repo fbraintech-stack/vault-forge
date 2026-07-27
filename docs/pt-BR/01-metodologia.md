@@ -7,7 +7,7 @@ publico-alvo: agente de IA que vai construir ou operar um vault Memex
 # 01 — Metodologia
 
 > **O que é este arquivo.** É o modelo mental completo do padrão que o `vault-forge` implementa: um vault Obsidian cujo conteúdo é escrito e mantido por um LLM, não por um humano.
-> **Quando ler.** Antes de qualquer outra coisa. Nada nos arquivos `02`, `03` e `04` faz sentido sem as três camadas e a regra de ouro definidas aqui.
+> **Quando ler.** Antes de qualquer outra coisa. Nada nos arquivos `02`, `03` e `04` faz sentido sem as quatro camadas e a regra de ouro definidas aqui.
 > **O que NÃO está aqui.** A árvore de pastas (ver `02-arquitetura.md`), os algoritmos das operações (`03-operacoes.md`) e as convenções de escrita (`04-convencoes.md`).
 
 ---
@@ -22,21 +22,30 @@ O conhecimento não vive no chat, não vive na memória do modelo, não vive num
 
 ---
 
-## 2. As três camadas
+## 2. As quatro camadas
 
 | # | Camada | Quem escreve | Mutabilidade | Papel |
 |---|---|---|---|---|
 | 1 | **Fontes raw** (`06-Fontes-Raw/`) | Humano deposita; LLM só lê | **NUNCA modificar** — imposto por hook de pre-commit | Ground truth. É o que permite refazer todo o resto se a wiki apodrecer. |
 | 2 | **Wiki** (camadas numeradas de conteúdo) | **O LLM, inteiramente** | Livre — o LLM reescreve à vontade | O conhecimento compilado: páginas de entidade, de conceito, de síntese |
 | 3 | **Schema** (`00-Sistema/AGENTS.md` + templates) | Co-escrito humano + LLM | Co-evolução deliberada | As regras de operação. É o que transforma um chatbot genérico num mantenedor disciplinado de wiki. |
+| 4 | **Diário** (`07-Diario/`) | Humano + LLM | Append durante o dia | O registro do trabalho: o que foi feito, o que foi decidido, **o que ficou pendente** e que páginas foram tocadas. É o alvo da captura passiva. |
 
-Três camadas de apoio complementam o núcleo, com mutabilidade própria:
+As quatro são núcleo irredutível — nenhuma é derivada da entrevista com o usuário.
+As camadas de apoio, essas sim opcionais, complementam com mutabilidade própria:
 
 | Camada | Mutabilidade | Por quê |
 |---|---|---|
 | **Inbox de demandas** | Append-only após triagem | Pedido rejeitado fica registrado com motivo — audit trail |
 | **Reuniões** (agenda + memória curada) | Mutável | Zona dupla com a transcrição imutável: dá pra editar a nota sem tocar no registro literal |
-| **Diário** (daily notes) | Append durante o dia | Alvo da captura passiva; memória de curto prazo |
+
+### 2.0 Por que o diário é camada de núcleo
+
+Um vault não serve só para **não perder dado**. Serve para três coisas: **organizar o projeto**, **pesquisar o que já se sabe** e **saber o que precisa ser feito e o que ficou pendente**.
+
+As camadas 1–3 cobrem as duas primeiras. A terceira não tem outro dono: é o diário. Ele entrega continuidade (retomar de onde parou), rastreabilidade (o que foi feito e decidido, com data) e — o essencial — **pendência visível**: o que ficou por fazer vira tarefa consultável com data, em vez de parágrafo solto ou lembrança do humano.
+
+Sem essa camada, o vault guarda **o que se sabe** mas não sabe **o que falta**. Por isso o diário existe em todo vault gerado por este kit, inclusive no mínimo, e por isso ninguém pergunta ao usuário se ele quer um diário. A entrevista descobre **o que precisa estar nele** e **com que ritmo** — nunca se ele existe.
 
 ### 2.1 Por que o schema é uma camada, não um detalhe
 

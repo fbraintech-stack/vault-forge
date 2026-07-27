@@ -1,3 +1,4 @@
 {
-  "folder": "{{DIARIO}}"
+  "folder": "{{DIARIO}}",
+  "format": "YYYY-MM-DD"
 }

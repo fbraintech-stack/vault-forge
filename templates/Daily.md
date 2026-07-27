@@ -27,16 +27,31 @@ humor:
 
 ## ✅ O que fiz
 
+> [!info] O registro do trabalho do dia. Uma linha por coisa concluída, com o link do que foi tocado.
+
+## 🧭 Decisões tomadas
+
+> [!info] Decisão + o porquê em uma frase. Sem o porquê, daqui a três meses vira mistério.
+> Decisão com consequência estrutural vira página própria (`type: decisao`) e é linkada aqui.
+
+## ⏭️ Pendências / próximo passo
+
+> [!warning] **Seção obrigatória.** É o que faz o vault saber o que falta, e não só o que já se sabe.
+> Sintaxe de tarefa consultável (plugin Tasks): `- [ ] o que falta 📅 YYYY-MM-DD [[Página]]`
+> A data é **quando isso volta à mesa**, não quando surgiu. Sem data, o item não aparece em nenhum painel.
+
+- [ ]  📅 <% tp.date.now("YYYY-MM-DD", 1) %>
+
 ## 💡 Insights / Descobertas
 
 ## 🤝 Interações
 
 ## 🐛 Bloqueios
 
+> [!info] Diferente de pendência: bloqueio depende de terceiro ou de coisa fora do seu alcance.
+
 ## 📚 Fontes ingeridas hoje
 
 ## 🔗 Páginas tocadas
 
-## Amanhã
-
-- [ ]
+> [!info] Wikilinks de tudo que foi criado ou alterado hoje. É o que torna o dia rastreável.

@@ -110,7 +110,7 @@ vault/
 │   ├── Assets/                          [imutavel]  print, imagem, criativo
 │   ├── Transcricoes/                    [imutavel]  só se T1 = grava e transcreve
 │   └── Diversos/                        [imutavel]
-├── 07-Diario/                           [diario]    R-PASTA-07 (dia fixo de gravação/publicação)
+├── 07-Diario/                           [diario]    R-OBR-08 — NÚCLEO, sempre
 ├── index.md                             [wiki]      R-OBR-06
 └── log.md                               [wiki]      R-OBR-07
 ```
@@ -160,12 +160,16 @@ Contagem de 1º nível: 7 pastas. Alvo 6, teto 8 — se `05-Conhecimento/` e `04
 
 | Item | Valor típico em C |
 |---|---|
-| `daily_notes` | `true` se há dia fixo de gravação/publicação; `false` se publica "quando dá" |
+| `daily_notes` | **`true` — sempre.** Camada de núcleo (`R-OBR-08`). Quem publica "quando dá" registra **por sessão de produção**, não por dia |
 | `weekly_notes` | `true` quando a âncora é a semana de pauta |
 | `resumo_periodico` | `semanal`, na **véspera** do dia de gravação |
 | `gatilho` | Dia de gravação ou fechamento da newsletter (P0.5) |
 
-Sem compromisso fixo em P0.5 ⇒ **sem daily notes** (C-P08 bloqueia). Criador irregular recebe só captura sob demanda.
+> **O diário é núcleo, não opção.** `07-Diario/` + o tipo `daily` entram em **todo** vault gerado pelo kit (`R-OBR-08`), do mais completo ao mínimo. Nenhuma pergunta da entrevista decide se ele existe — P0.5 e o ramo decidem **o ritmo** e **o conteúdo** do registro. Motivo: o vault não serve só para não perder dado; serve para organizar o projeto, pesquisar e **saber o que falta**. O diário é o instrumento dessa terceira função.
+>
+> **O que o registro guarda em C:** o que foi produzido ou publicado, a decisão editorial do dia (tema descartado, formato trocado) e a **ideia que ficou na fila** como pendência com data. A fila de ideias é o ativo do criador; deixá-la na cabeça é perdê-la.
+>
+> **Se P0.5 vier sem compromisso fixo:** o diário **continua existindo**. O que cai é o resumo periódico automático (`07-Diario/Resumos/`, `R-PASTA-07`, derivado de `cadencia.resumo_periodico`) e o registro passa a ser **por sessão de trabalho** em vez de por dia de calendário. A pendência com data (`- [ ] ... 📅 YYYY-MM-DD`) é obrigatória nos dois ritmos.
 
 ---
 
@@ -177,7 +181,7 @@ Sem compromisso fixo em P0.5 ⇒ **sem daily notes** (C-P08 bloqueia). Criador i
 | Teto que bloqueia | **8** |
 | Teto de plugins | **6** |
 
-> `nivel_tecnico: iniciante` ⇒ **máximo 4 plugins**, cortando de baixo para cima na ordem `templater → bases → calendar → obsidian-git → quickadd → kanban → tasks → excalidraw → spaced-repetition`. Prevalece sobre o teto do arquétipo (C-P06). Em C isso costuma custar o kanban — aceitável: o board vira painel do `bases`.
+> `nivel_tecnico: iniciante` ⇒ **máximo 4 plugins**, cortando de baixo para cima na ordem `templater → bases → obsidian-git → tasks → excalidraw → quickadd → calendar → kanban → spaced-repetition`. Prevalece sobre o teto do arquétipo (C-P06). Em C isso costuma custar o kanban e o quickadd — aceitável: o board vira painel do `bases` e a captura volta a ser manual. **O que não se corta por conforto é `tasks`/`excalidraw`**: se caírem, caem por teto, e isso vai para `excluidos[]` com `motivo_classe: fora_do_teto`.
 
 ---
 

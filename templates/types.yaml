@@ -8,6 +8,9 @@
 #   opcionais     → campos reconhecidos, mas não exigidos
 #   status        → vocabulário fechado de `status:` (lint 5d)
 #   descricao     → o que este tipo representa
+#   nucleo        → (opcional, default false) quando true, o tipo é NÚCLEO IRREDUTÍVEL:
+#                   existe em todo vault gerado por este kit, não é derivado da entrevista
+#                   e não pode ser removido do schema. Ver docs/pt-BR/02-arquitetura.md §3.
 #
 # Campos comuns a TODOS os tipos: type, status, tags, created, updated.
 # Datas sempre no formato YYYY-MM-DD. Nunca gravar macro Templater como valor (lint 5e).
@@ -27,8 +30,18 @@ meta_globais:
 
 tipos:
 
+  # NÚCLEO IRREDUTÍVEL — presente em TODO vault gerado por este kit, inclusive o mínimo.
+  # Não é derivado da entrevista: a entrevista define o CONTEÚDO e o RITMO do registro,
+  # nunca a existência do diário. Remover este tipo do schema é uma violação do kit.
   daily:
-    descricao: Nota do dia. Alvo da captura passiva; a seção "📥 Inbox rápido" é obrigatória.
+    descricao: >-
+      Registro do dia. Alvo da captura passiva e lugar onde o trabalho vira registro
+      consultável: o que foi feito, o que foi decidido, o que ficou pendente e quais
+      páginas foram tocadas. As seções "📥 Inbox rápido", "✅ O que fiz",
+      "🧭 Decisões tomadas", "⏭️ Pendências / próximo passo" e "🔗 Páginas tocadas"
+      são obrigatórias. As pendências usam sintaxe de tarefa consultável com data
+      (`- [ ] ... 📅 YYYY-MM-DD`).
+    nucleo: true
     pasta: 07-Diario
     template: Daily
     obrigatorios: [type, status, tags, created, updated, date]
@@ -123,6 +136,7 @@ log_tipos:
   - lint
   - capture
   - processa-inbox
+  - save            # sessão de trabalho destilada (*save) — uma entrada por sessão
   - decision
   - build
   - schema

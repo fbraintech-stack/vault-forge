@@ -130,8 +130,8 @@ vault/
 │   ├── Transcricoes/                    [imutavel]  R-RAW-01 (call gravada semanal)
 │   ├── Docs-Cliente/                    [imutavel]  R-RAW-01 (documento e planilha)
 │   └── Diversos/                        [imutavel]  R-RAW-01 (material esporádico)
-├── 07-Diario/                           [diario]    R-PASTA-07 (P0.5 compromisso fixo)
-│   └── Resumos/                         [diario]    derivado de cadencia.resumo_periodico
+├── 07-Diario/                           [diario]    R-OBR-08 — NÚCLEO, sempre
+│   └── Resumos/                         [diario]    R-PASTA-07 — derivado de cadencia.resumo_periodico
 ├── 10-Contrato-e-Metas/                 [wiki]      R-PASTA-10 (A1 com parte variável)
 ├── 11-Inbox-Demandas/                   [inbox]     R-PASTA-11 (A2 com ≥2 demandantes)
 ├── 12-Reunioes/                         [wiki]      R-PASTA-12 (T2 = "os dois")
@@ -192,13 +192,17 @@ Base comum em todo tipo: `type`, `status`, `tags`, `created`, `updated`.
 
 | Item | Valor típico em A |
 |---|---|
-| `daily_notes` | `true` — há compromisso fixo semanal (P0.5) |
+| `daily_notes` | **`true` — sempre.** Camada de núcleo (`R-OBR-08`); P0.5 (compromisso semanal) define só o ritmo |
 | `weekly_notes` | `false` |
 | `resumo_periodico` | `semanal` |
 | `gatilho` | **véspera** do dia de trabalho (ex.: domingo à noite, para a segunda) |
 | Prazo com data final | Só se A1/A4 citarem entrega datada ⇒ contagem regressiva |
 
-Regra dura (§7.7 do PROTOCOL): **nenhum compromisso fixo ⇒ sem daily notes** (C-P08 bloqueia).
+> **O diário é núcleo, não opção.** `07-Diario/` + o tipo `daily` entram em **todo** vault gerado pelo kit (`R-OBR-08`), do mais completo ao mínimo. Nenhuma pergunta da entrevista decide se ele existe — P0.5 e o ramo decidem **o ritmo** e **o conteúdo** do registro. Motivo: o vault não serve só para não perder dado; serve para organizar o projeto, pesquisar e **saber o que falta**. O diário é o instrumento dessa terceira função.
+>
+> **O que o registro guarda em A:** por **sessão de trabalho no cliente** — o que foi entregue, a decisão tomada com o cliente (e o porquê) e a pendência que volta na próxima sessão, com o dia em que volta. É o que sustenta o relato do dia de status sem depender de memória.
+>
+> **Se P0.5 vier sem compromisso fixo:** o diário **continua existindo**. O que cai é o resumo periódico automático (`07-Diario/Resumos/`, `R-PASTA-07`, derivado de `cadencia.resumo_periodico`) e o registro passa a ser **por sessão de trabalho** em vez de por dia de calendário. A pendência com data (`- [ ] ... 📅 YYYY-MM-DD`) é obrigatória nos dois ritmos.
 
 ---
 
@@ -210,7 +214,7 @@ Regra dura (§7.7 do PROTOCOL): **nenhum compromisso fixo ⇒ sem daily notes** 
 | Teto que bloqueia | **12** |
 | Teto de plugins | **8** |
 
-> `nivel_tecnico: iniciante` ⇒ **máximo 4 plugins**, cortando de baixo para cima na ordem `templater → bases → calendar → obsidian-git → quickadd → kanban → tasks → excalidraw → spaced-repetition`. Este limite **prevalece** sobre o teto do arquétipo (C-P06).
+> `nivel_tecnico: iniciante` ⇒ **máximo 4 plugins**, cortando de baixo para cima na ordem `templater → bases → obsidian-git → tasks → excalidraw → quickadd → calendar → kanban → spaced-repetition`. Este limite **prevalece** sobre o teto do arquétipo (C-P06).
 
 Não existe teto de templates: todo tipo tem pasta (C-P03) e toda pasta wiki/inbox/diario tem tipo ou seed (C-P04). Só `fonte` e `daily` podem existir sem pasta de wiki dedicada.
 

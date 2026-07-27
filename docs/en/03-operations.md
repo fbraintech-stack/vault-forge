@@ -29,6 +29,8 @@ publico-alvo: AI agent that operates a Memex vault day to day
 | `*resumo-semana` | Generates the weekly summary from the log | Weekly |
 | `*synthesize` | Sweeps the wiki looking for a recurring theme with no page | Monthly |
 | `*audit` | Audits the architecture against the contracted scope | Quarterly or on demand |
+| `*save` | Distills the **whole work session** and routes it to its destinations in the vault | At the end of every session |
+| `*save --parcial` | Checkpoint in the middle of a long session, without ending it | Every ~2h of session |
 | *(no command)* | **Passive capture** in the daily | Continuous |
 
 **Universal rule:** every operation that changes the vault ends with an entry in `log.md`. No exceptions. The format is in `04-conventions.md`.
@@ -310,7 +312,7 @@ This is the system's most distinctive mechanism and its highest-volume one. It c
 
 **Procedure:**
 
-1. Does today's daily exist? No → **create it first**, applying the `Daily.md` template.
+1. Does today's daily exist? No → **create it first**, applying the `Daily.md` template (or `Daily.agent.md` when the agent is the one writing). The `07-Diario/` folder and the template **always exist** — they are irreducible core (`02-architecture.md` §3.1), so this step never fails for lack of a layer: at most the day's file has not been born yet, and creating it is automatic and never asked about.
 2. Append to the `## 📥 Inbox rápido` section, in this format:
    ```markdown
    - **{HH:MM}** — {verbatim or lightly condensed content} {[[wikilinks]] where applicable}
@@ -394,6 +396,94 @@ The difference from `*lint`: lint audits **the content**; audit audits **the sys
 
 ---
 
+## 12.1 `*save` — the work session becomes a record
+
+**Input.** `*save` at the end of the session, or an autonomous trigger once a relevant session has ended. Variant: `*save --parcial` (§12.2).
+
+Every other operation is surgical — one item (`*salva`), one source (`*ingest`), one day (`*processa-inbox`), one fact (passive capture). This is the only one that takes **the whole work session with the AI agent** and turns it into a structured record. Responsible skill: `vault-save`.
+
+**Principle: distill, do not transcribe.** A session is long, full of trial and error and abandoned paths. Saving everything is as bad as saving nothing — it becomes indexed garbage that pollutes search and the graph.
+
+**Preconditions:** `00-Sistema/AGENTS.md` and `log.md` exist; today's date is known with certainty.
+
+**Steps:**
+
+1. **Detect whether the session was already saved (idempotency).** `Grep` today's daily for the marker `<!-- vault-save `. Format:
+   ```markdown
+   <!-- vault-save sessao:2026-07-26-01 estado:final hora:19:42 log:"## [2026-07-26] save | calendar integration" -->
+   ```
+   No marker → **CREATE** mode. Marker for the same session → **UPDATE** mode: rewrite the existing blocks in place (daily, the log entry pointed at by `log:`, the RETOMAR block). **Never append a second log entry for the same session.** Marker from another session on the same day → CREATE with an incremented suffix (`-02`).
+2. **Distill into five categories.** All five are fixed and always appear; an empty category is declared empty with `—`. **Never invent an item to fill a section.**
+   | # | Category | What goes in |
+   |---|---|---|
+   | 1 | **Decisions** | What was decided **and why** — the why is the part that gets lost |
+   | 2 | **What was done** | Files created/changed, commands that changed state, commits, pages touched |
+   | 3 | **Pending items** | In queryable task syntax: `- [ ] {action} 📅 YYYY-MM-DD [[Page]]` — never in prose |
+   | 4 | **Learnings** | The trap that cost time: symptom → cause → way out |
+   | 5 | **Discards** | What was analysed and **rejected**, and why |
+
+   Discards are the most forgotten and among the most valuable: a rejected decision with no record comes back as a "new idea" two months later, and the analysis is paid for twice.
+
+   **Cut rule:** if the agent cannot name the vault file the item will live in, the item does not go in. Left out: the conversation itself, attempts that taught nothing, and raw command output.
+3. **Route by destination** — one primary place per block; duplicating across three files produces three versions that drift apart:
+   | Destination | What goes there |
+   |---|---|
+   | Today's daily | category 2 → `## ✅ O que fiz` · 1 (one line per decision) → `## 🧭 Decisões tomadas` · 3 → `## ⏭️ Pendências / próximo passo` · pages → `## 🔗 Páginas tocadas` |
+   | `log.md` | **one** entry, type `save` |
+   | Affected wiki pages | the content update on the pages **this session changed** — and only those; rewriting the superseded passage, not stacking an erratum at the end |
+   | `RETOMAR-{project}.md` | current state + **the next action** (a single, concrete one), at the top |
+   | The project's `pipeline/` | **only in multi-agent sessions**: one file per agent/phase with that specialist's complete output + `00-INDICE.md` |
+   | `index.md` | one line per new page |
+
+   A decision with evaluated alternatives (1 + 5) does not fit in a daily line: it becomes a `decisao` page (ADR), and the daily keeps only the wikilink. A transferable learning migrates to `05-Conhecimento/`.
+4. **Create today's daily if it does not exist**, from `Daily.agent.md`, before writing anything into it. Do not ask — the journal layer is core.
+5. **Present the write plan before writing.** A numbered list with file path and verb (`create`/`update`), plus what was **discarded from the record**. Mandatory: a long session produces a lot of writing, and writing without showing is the same defect as a gate that returns a boolean instead of showing what it is about to do. If the human asks for an adjustment, redo the whole plan and show it again.
+6. **Write, in this order:** daily → wiki pages → pipeline files → `index.md` → `RETOMAR` → `log.md` → **idempotency marker** on the daily's last line (last, because it is the proof that everything finished).
+7. **Confirm in three lines** and ask whether anything else needs recording.
+
+**Output:** updated daily + N wiki pages + `RETOMAR` + 1 log entry + marker.
+
+**Log:** a single entry, type `save`, with six fixed lines:
+```markdown
+## [YYYY-MM-DD] save | {session title} — {what changed}
+
+**Decisões:** … → [[Page]] · **Feito:** {N} files · {commits} · **Pendências:** {N} with a date
+**Aprendizados:** … · **Descartado:** {option} — rejected because {reason} · **Retomada:** `RETOMAR-{project}.md`
+```
+An empty category gets `—`: a session with no discards and a session where nobody recorded the discards look alike, and the line being there is what tells them apart.
+
+**Vetoes:**
+
+| ID | Condition | Action |
+|---|---|---|
+| V-SAVE-03 | All five categories came out empty | **VETO** — say there is nothing to record and stop. Do not create a "we talked about X" page. |
+| V-SAVE-04 | The plan was not presented | **VETO** — writing without showing is not allowed |
+| V-SAVE-05 | A destination falls inside `06-Fontes-Raw/` | **Absolute VETO** — a session is work, not a raw source |
+| V-SAVE-06 | An item with no named destination file | **VETO on the item** — cut it or give it a destination |
+| V-SAVE-07 | A statement not traceable to the session or the vault | **Partial VETO** — cut the statement |
+| V-SAVE-09 | The session already has a marker | Not a veto — switch to UPDATE mode |
+
+**Acceptance criterion:** running `*save` twice in the same session produces **exactly one** set of records. A second run that produced a new log entry failed.
+
+## 12.2 `*save --parcial` — checkpoint without closing
+
+Saves progress in the middle of a long session. Trigger it on your own when the session has passed ~2h, closed an irreversible decision, or the context is about to be cleared.
+
+| | `*save` | `*save --parcial` |
+|---|---|---|
+| Distillation | 5 categories | 5 categories (the bar does not drop) |
+| Plan before writing | Full | Condensed (3-5 lines), still mandatory |
+| Daily | All sections | Only `## ✅ O que fiz` and `## ⏭️ Pendências` |
+| Wiki pages | Creates and updates | **Only updates what already exists** — a decision still in flight becomes a page born wrong |
+| `log.md` | 1 `save` entry | **None** |
+| `RETOMAR` | Full block | Only the **next action** line |
+| `index.md` | Updates | Untouched |
+| Marker | `estado:final` | `estado:parcial` |
+
+**Why the partial does not write to the log:** `log.md` is the timeline of completed operations and feeds `*resumo-semana`. Three checkpoints of one session become three entries, and the week looks three times more productive than it was. The final `*save` finds the `estado:parcial` marker, switches to UPDATE mode, writes **the** log entry and promotes the marker to `estado:final`.
+
+---
+
 ## 13. Execution order in a typical session
 
 For an agent starting work in a vault:
@@ -402,9 +492,10 @@ For an agent starting work in a vault:
 1. Read 00-Sistema/AGENTS.md          (the rules of this specific vault)
 2. Read RETOMAR-*.md if it exists      (where the last session stopped)
 3. Read the last ~10 entries of log.md (what happened recently)
-4. Make sure today's daily exists
+4. Make sure today's daily exists — create it if it has not been born yet (the journal layer is core; the day's file is created without asking)
 5. → operate (passive capture on the whole time)
-6. On wrapping up: *processa-inbox and update the RETOMAR
+6. On wrapping up: *processa-inbox, then **`*save`** — which distills the session and writes the daily (what was done · decisions · **pending items with a date** · pages touched), the affected pages, the log and the RETOMAR in one pass
+   (long session: `*save --parcial` every ~2h, without closing it)
 ```
 
 ---

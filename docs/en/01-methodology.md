@@ -9,7 +9,7 @@ publico-alvo: AI agent that will build or operate a Memex vault
 # 01 — Methodology
 
 > **What this file is.** The complete mental model of the pattern `vault-forge` implements: an Obsidian vault whose content is written and maintained by an LLM, not by a human.
-> **When to read it.** Before anything else. Nothing in files `02`, `03` and `04` makes sense without the three layers and the golden rule defined here.
+> **When to read it.** Before anything else. Nothing in files `02`, `03` and `04` makes sense without the four layers and the golden rule defined here.
 > **What is NOT here.** The folder tree (see `02-architecture.md`), the operation algorithms (`03-operations.md`) and the writing conventions (`04-conventions.md`).
 
 ---
@@ -24,21 +24,30 @@ Knowledge does not live in the chat, does not live in the model's memory, does n
 
 ---
 
-## 2. The three layers
+## 2. The four layers
 
 | # | Layer | Who writes | Mutability | Role |
 |---|---|---|---|---|
 | 1 | **Raw sources** (`06-Fontes-Raw/`) | Human deposits; LLM only reads | **NEVER modify** — enforced by a pre-commit hook | Ground truth. It is what makes it possible to rebuild everything else if the wiki rots. |
 | 2 | **Wiki** (numbered content layers) | **The LLM, entirely** | Free — the LLM rewrites at will | The compiled knowledge: entity pages, concept pages, synthesis pages |
 | 3 | **Schema** (`00-Sistema/AGENTS.md` + templates) | Co-written by human + LLM | Deliberate co-evolution | The operating rules. It is what turns a generic chatbot into a disciplined wiki maintainer. |
+| 4 | **Journal** (`07-Diario/`) | Human + LLM | Append throughout the day | The record of the work: what was done, what was decided, **what is still pending** and which pages were touched. It is the target of passive capture. |
 
-Three supporting layers complement the core, each with its own mutability:
+All four are irreducible core — none of them is derived from the user interview.
+The supporting layers, which *are* optional, complement them with their own mutability:
 
 | Layer | Mutability | Why |
 |---|---|---|
 | **Request inbox** | Append-only after triage | A rejected request stays on record with its reason — audit trail |
 | **Meetings** (agenda + curated memory) | Mutable | A dual zone alongside the immutable transcript: you can edit the note without touching the verbatim record |
-| **Journal** (daily notes) | Append throughout the day | Target of passive capture; short-term memory |
+
+### 2.0 Why the journal is a core layer
+
+A vault does not exist only to **avoid losing data**. It exists for three things: to **organize the project**, to **search what is already known**, and to **know what needs to be done and what is still pending**.
+
+Layers 1–3 cover the first two. The third has no other owner: it is the journal. It delivers continuity (picking up where you left off), traceability (what was done and decided, dated) and — the essential part — **visible pending work**: whatever is left undone becomes a dated, queryable task instead of a loose paragraph or a thing the human has to remember.
+
+Without that layer, the vault stores **what is known** but does not know **what is missing**. That is why the journal exists in every vault this kit generates, including the minimal one, and why nobody asks the user whether they want a journal. The interview discovers **what needs to be in it** and **at what rhythm** — never whether it exists.
 
 ### 2.1 Why the schema is a layer, not a detail
 

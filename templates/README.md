@@ -52,7 +52,7 @@ frontmatter quebrado.
 
 | Tipo | Variante humana | Variante agente | Pasta de destino padrão |
 |---|---|---|---|
-| `daily` | `Daily.md` | `Daily.agent.md` | `07-Diario/` |
+| `daily` **(núcleo)** | `Daily.md` | `Daily.agent.md` | `07-Diario/` |
 | `fonte` | `Fonte.md` | `Fonte.agent.md` | `06-Fontes-Raw/` |
 | `reuniao` | `Reuniao.md` | `Reuniao.agent.md` | `12-Reunioes/` |
 | `pessoa` | `Pessoa.md` | `Pessoa.agent.md` | `02-Pessoas/` |
@@ -64,8 +64,27 @@ frontmatter quebrado.
 | `decisao` | `Decisao.md` | `Decisao.agent.md` | `05-Conhecimento/Decisoes/` |
 | `resumo-semana` | `Resumo-Semana.md` | `Resumo-Semana.agent.md` | `07-Diario/Resumos/` |
 
+> **`daily` é núcleo irredutível** (`nucleo: true` no `types.yaml`). Existe em todo vault gerado
+> por este kit, inclusive no mínimo, e **não é derivado da entrevista** — a entrevista define o
+> conteúdo e o ritmo do registro, nunca a existência do diário. Ver `docs/pt-BR/02-arquitetura.md` §3.1.
+
 `types.yaml` — o contrato: para cada tipo, a pasta, os campos obrigatórios, os opcionais e o
 vocabulário fechado de `status`. É o arquivo que o `vault-lint` consome na verificação 5.
+
+### Template de documento — não é um tipo de página
+
+| Arquivo | Gera | Público |
+|---|---|---|
+| `Manual-de-Uso.agent.md` | `<zona de schema>/Manual de Uso.md` | o **humano** dono do vault |
+
+O manual é o par do `AGENTS.md`: um diz ao agente o que ele pode fazer, o outro diz à pessoa o
+que digitar. Ele é **parametrizado pelo contrato da entrevista** (pastas, tipos, plugins,
+operações, cadência e política de git variam por vault) e é gerado na fase F4 pela skill
+`vault-schema` — ver a seção *"o manual do humano"* naquela skill.
+
+> Ele **não entra no `types.yaml`** e **não conta** para a pós-condição
+> `count(types) == count(templates)` da F4. Não existe variante humana (`.md`): ninguém cria
+> um manual dentro do Obsidian a partir dele.
 
 ---
 

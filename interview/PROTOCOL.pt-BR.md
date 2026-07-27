@@ -233,21 +233,37 @@ opcionais" genéricas.
 
 ---
 
-### P0.2 — A dor real (a pergunta mais importante da entrevista)
+### P3 — O que o vault precisa te devolver (as Quatro Funções — a pergunta central)
 
-> **"Me conta a última vez que você perdeu uma informação e isso te custou alguma coisa — tempo, dinheiro, credibilidade, retrabalho. O que era a informação e onde ela deveria estar?"**
+> **"Um vault desses costuma servir pra quatro coisas. Me diz quais delas você quer que o seu
+> faça — pode ser mais de uma — e qual é a mais importante: (a) organizar — ter claro quem é
+> quem, o que é o quê e como as peças se ligam; (b) pesquisar — achar de novo o que já foi
+> levantado, sem ter que refazer; (c) saber o que fazer — o que está pendente, o que já foi
+> decidido, o que vem depois; (d) dar continuidade — retomar de onde parou, e deixar outra
+> pessoa ou outro agente entrar no meio sem você ter que explicar tudo."**
 
-**Revela:** a **decisão** da Trindade, a **fonte** que falhou e a **prioridade real**. Contorna o
-viés da vitrine porque exige um evento passado.
+**Revela:** a **decisão** da Trindade e, principalmente, **onde a estrutura deve ganhar
+profundidade**. A função de `rank: 1` é o roteador principal do resto da entrevista.
 
-Esta resposta é a matéria-prima de `criterio_de_sucesso[]`. Toda dor prioritária tem que virar uma
-frase verificável de sucesso — é o que o gate de aceite da F8 mede.
+> [!important] Por que esta pergunta substituiu a antiga "dor real"
+> Até a v2.1, esta posição era ocupada por *"me conta a última vez que você perdeu uma
+> informação e isso te custou alguma coisa"*. Ela foi **removida do protocolo**, e a razão
+> vale para qualquer pergunta que você pense em acrescentar: **dor pressupõe histórico.**
+> Quem acabou de clonar o repositório para montar o primeiro vault não perdeu nada, não
+> esqueceu nada e não tem o que diagnosticar — a única resposta possível é uma invenção
+> educada, e o protocolo a convertia em pasta.
+>
+> A pergunta certa é **projetiva, não retrospectiva**: todo mundo sabe o que quer que
+> aconteça no próprio trabalho, mesmo sem nunca ter tido um sistema.
 
-- Citou **pessoa e data** → ouro. Escave uma vez.
-- "Acontece direto, não lembro de um específico" → *"Então me diz o tipo mais comum. O que você
-  mais procura e não acha?"*
-- "Nunca aconteceu" → alerta forte. Siga para P0.3; se as fontes também forem fracas, vá ao
-  Vault Mínimo (§6.6).
+Esta resposta é a matéria-prima de `criterio_de_sucesso[]`: **a função de `rank: 1` tem que ter
+o seu critério** — é o que o `C-P18` verifica e o que o gate de aceite da F8 mede.
+
+- Ranqueou e **justificou com um caso concreto do próprio trabalho** → ouro. Escave uma vez.
+- Marcou as quatro sem ordenar → *"Se você só pudesse ter uma funcionando bem no primeiro mês,
+  qual seria?"* Ranquear é obrigatório; a estrutura depende disso.
+- "Todas, acho" sem conteúdo → resposta vaga. Aplique a Descida ao Concreto (§1.3) uma vez; se
+  continuar vaga, siga para P4 e trate como sinal de vault mínimo (§6.6).
 
 ---
 
@@ -286,14 +302,18 @@ que é o que torna template e lint determinísticos.
 
 > **"Que compromissos fixos você já tem na sua semana? Reunião recorrente, dia de entrega, fechamento, aula, gravação, plantão — qualquer coisa que se repita em dia e hora."**
 
-**Revela:** a **cadência** da Trindade. Define daily × weekly notes, camada de reuniões e o gatilho
-do resumo periódico.
+**Revela:** a **cadência** da Trindade. Define o **ritmo** do diário (por dia de calendário ×
+por sessão de trabalho), weekly notes, camada de reuniões e o gatilho do resumo periódico.
+
+> ⚠️ **Esta pergunta não decide se existe diário.** `07-Diario/` é camada obrigatória (`R-OBR-08`,
+> §7.1) e entra em todo vault, inclusive no mínimo. P0.5 decide **com que ritmo** o registro
+> acontece e se há resumo periódico automático — nunca a existência da camada.
 
 | Resposta | Consequência |
 |---|---|
 | Reunião recorrente | Camada `12-Reunioes/` + tipo `reuniao` + cadência de preparo |
 | "Meu dia de trabalho é a {segunda}" | Resumo semanal gerado na **véspera** desse dia |
-| **Nenhum compromisso fixo** | **Não instale daily notes.** Sem gatilho, daily vira 60 arquivos vazios (C-P08 bloqueia) |
+| **Nenhum compromisso fixo** | Diário **continua existindo** (`R-OBR-08`), com registro **por sessão de trabalho** em vez de por dia de calendário. Sem `07-Diario/Resumos/` e sem resumo automático |
 
 ---
 
@@ -494,12 +514,19 @@ Se não houver regra, sinalize honestamente: acima de 5 escritores simultâneos,
 ampla + escrita concentrada em 2–3 curadores.
 
 **B2 — sempre**
-> "Qual processo interno de vocês é o que mais dá problema hoje? Me descreve o caminho que ele percorre — quem começa, quem passa pra quem, onde trava."
+> "Me descreve um processo de vocês de ponta a ponta — quem começa, quem passa pra quem, e onde ele termina. Pode ser o que você mais acompanha."
 
-Ativa o par `processo` + `gargalo` (as-is/to-be com quantificação de gap).
+Ativa o par `processo` + `gargalo` (as-is/to-be com quantificação de gap). O gargalo aparece
+sozinho na descrição do caminho: quem descreve um fluxo real cita a etapa que emperra sem que
+você precise perguntar por ela. **Perguntar "o que mais dá problema" é pergunta de diagnóstico**
+(§11.1) — além de forçar a pessoa a acusar um colega para responder.
 
 **B3 — sempre**
-> "Vocês têm alguma coisa escrita hoje — POP, manual, planilha de processo, playbook? Onde está e está atualizado?"
+> "Vocês têm alguma coisa escrita hoje — POP, manual, planilha de processo, playbook? Onde está?"
+
+Note que a pergunta é **onde está**, não *se está atualizado*. Auditar a higiene documental de
+quem você acabou de conhecer não muda nenhuma decisão de configuração — o legado entra em
+`06-Fontes-Raw/` do mesmo jeito, atualizado ou não, e é o `*ingest` que revela o estado dele.
 
 ```
 SE existe legado ENTÃO 06-Fontes-Raw/Docs-Internos/ + primeira rodada de *ingest como onboarding
@@ -622,6 +649,12 @@ SE citou "tarefa", "lembrete", "to-do", "projeto pessoal" ENTÃO perguntar E4
 
 > **Regra dura:** se já existe gerenciador de tarefas funcionando, **não** transforme o vault em
 > gerenciador de tarefas. Grave `tarefas_externas: true`.
+>
+> ⚠️ **`tarefas_externas: true` limita o escopo; não remove o plugin Tasks.** São duas coisas
+> distintas: o app externo guarda **tarefa de execução** (com notificação e celular); o vault guarda
+> **pendência ancorada no conhecimento**, que morre se for arrancada da página que a gerou. O critério:
+> **se a pendência sobrevive sozinha numa lista, é do app; se morre sem o contexto, é do vault.**
+> O kit **não sincroniza** os dois e não pretende sincronizar.
 
 ---
 
@@ -1223,6 +1256,13 @@ emite AVISO.
 | `AGENTS.md` | `R-OBR-05` | schema | Manual do LLM |
 | `index.md` | `R-OBR-06` | wiki | Catálogo. Porta de entrada de toda `*query` |
 | `log.md` | `R-OBR-07` | wiki | Append-only. Memória institucional |
+| `07-Diario/` + tipo `daily` + template `Daily` | `R-OBR-08` | diario | **Camada de diário.** Continuidade (retomar de onde parou), rastreabilidade (o que foi feito e decidido, com data) e **pendência visível** (`- [ ] ... 📅 YYYY-MM-DD`). É a única camada que responde *"o que falta fazer?"* — as outras respondem *"o que se sabe?"*. Entra em todo vault, inclusive no mínimo |
+
+> **Por que o diário é obrigatório e não derivado.** Um vault não serve só para não perder dado: serve
+> para **organizar o projeto**, **pesquisar** e **saber o que precisa ser feito e o que ficou pendente**.
+> A wiki e a zona imutável cobrem as duas primeiras funções; a terceira só o diário cobre. Por isso
+> ninguém pergunta ao humano se ele quer um diário — a entrevista descobre **o que precisa estar nele**
+> e **com que ritmo**. Diário em `excluidos[]` é erro de derivação, nunca escolha do humano.
 
 ### 7.2 Zonas — toda pasta declara a sua
 
@@ -1246,7 +1286,7 @@ dos hooks. Pasta sem zona reprova em C-P13.
 | A4/B2 identificou frente operacional | `03-Operacoes/` + subpastas **citadas** | `R-PASTA-03` | wiki |
 | A4/C4 identificou frente de marketing | `04-Marketing-e-Lancamentos/` + subpastas **citadas** | `R-PASTA-04` | wiki |
 | D3 = "cruzar" · E3 = sim · F2 achou repetível · P0.4 citou reconsulta | `05-Conhecimento/` | `R-PASTA-05` | wiki |
-| P0.5 tem compromisso fixo recorrente | `07-Diario/` | `R-PASTA-07` | diario |
+| P0.5 tem compromisso fixo recorrente | `07-Diario/Resumos/` (a pasta `07-Diario/` já entrou por `R-OBR-08`) | `R-PASTA-07` | diario |
 | Citou "mapa", "visão geral", "fluxo desenhado" | `08-Canvas/` | `R-PASTA-08` | wiki |
 | ≥3 tipos com frontmatter estruturado **e** pedido explícito de visão agregada | `09-Panoramas/` | `R-PASTA-09` | wiki |
 | A1 (parte variável) ou G1 (métricas) | `10-Contrato-e-Metas/` | `R-PASTA-10` | wiki |
@@ -1332,12 +1372,23 @@ Plugin sem gatilho reprova em C-P05; config em prosa reprova em C-P15.
 | P0.7 quer git | `obsidian-git` | `auto_commit_min`, `push_automatico: false`, `mensagem_padrao` |
 | ≥3 tipos de alta frequência | `quickadd` | `atalhos: [{nome, tipo, pasta, template}]` — máx. 5 |
 | C2 com ≥3 etapas ou A2 com triagem | `obsidian-kanban` | `board_path`, `colunas[]` (= estados literais informados) |
-| Citou tarefa dentro de nota | `obsidian-tasks-plugin` | `global_filter: null` |
-| Citou "desenhar", "mapa", "diagrama" | `obsidian-excalidraw-plugin` | `pasta` |
+| **Sempre** — stack padrão (ESSENCIAL) | `obsidian-tasks-plugin` | `global_filter: null` |
+| **Sempre** — stack padrão (ESSENCIAL) | `obsidian-excalidraw-plugin` | `pasta` (a pasta **tem que existir** antes de ativar) |
 | I3 = revisa | `spaced-repetition` | `decks[]` |
 
+> **Sobre os dois "Sempre" da tabela (mudança de 26/07/2026).** `obsidian-tasks-plugin` e
+> `obsidian-excalidraw-plugin` deixaram de depender de gatilho na fala e passaram a **ESSENCIAIS**
+> do stack de referência — justificativa na seção 3.5 de `docs/pt-BR/05-stack-e-plugins.md`.
+> Para C-P05, **a origem do gatilho é o próprio stack padrão do kit**, e é assim que deve ser
+> declarada em `origem`. Continuam passíveis de corte por teto (C-P06) ou por contexto real
+> (a pessoa já usa Todoist, por exemplo) — mas o corte vai para `excluidos[]` com motivo,
+> **nunca com "é opcional"**.
+>
+> `realclaudian` (Claudian) **não entra** por gatilho de entrevista: é recomendado com condições,
+> fora da instalação padrão. Ver seção 5b do mesmo documento.
+
 **Ordem de corte para `nivel_tecnico: iniciante`** (mantém os 4 primeiros, de cima para baixo):
-templater → bases → calendar → obsidian-git → quickadd → kanban → tasks → excalidraw →
+templater → bases → obsidian-git → tasks → excalidraw → quickadd → calendar → kanban →
 spaced-repetition.
 
 ### 7.6 Operações — cada uma com fluxo, zonas e vetos
@@ -1368,10 +1419,10 @@ de memória (VETO-7). Toda operação declara `fluxo[]`, `escreve_em[]`, `proibi
 
 | Gatilho (P0.5) | Configuração |
 |---|---|
-| Compromisso fixo semanal | Resumo semanal na **véspera** do compromisso; daily notes ativas |
-| Compromisso diário | Daily notes obrigatórias; resumo no último dia útil |
-| Só mensal | **Sem daily notes.** Weekly notes + resumo mensal |
-| Nenhum compromisso fixo | **Sem cadência automática.** Só captura sob demanda (C-P08 bloqueia daily) |
+| Compromisso fixo semanal | Resumo semanal na **véspera** do compromisso; registro diário ancorado no dia de trabalho |
+| Compromisso diário | Registro por dia de calendário; resumo no último dia útil |
+| Só mensal | Registro **por sessão de trabalho** (o diário permanece). Weekly notes + resumo mensal |
+| Nenhum compromisso fixo | **Sem cadência automática** e sem `Resumos/`. O diário permanece, com registro por sessão de trabalho |
 | Prazo com data final (D4, I1) | Contagem regressiva + marcos a partir da data |
 
 ### 7.8 Camada git
@@ -1411,7 +1462,7 @@ de testemunho.
 
 ```yaml
 schema: "memex-kit/run"
-schema_versao: "2.0"
+schema_versao: "3.0"
 
 run_id: "2026-07-26-a1"
 origem_run: null                 # preenchido quando o run nasce de um ABORT
@@ -1538,7 +1589,7 @@ que a própria F3 relê — o que a comparação derruba.
 | **C-P05** | Todo plugin tem gatilho na tabela §7.5 | BLOQUEIA |
 | **C-P06** | `nivel_tecnico == iniciante` ⇒ `count(plugins) ≤ 4` | BLOQUEIA |
 | **C-P07** | `dado_sensivel == true` ⇒ `repositorio ∈ {privado, nenhum}` ∧ `sync_nuvem_permitido == false` | BLOQUEIA (**VETO-16**) |
-| **C-P08** | `cadencia.daily_notes == true` ⇒ `trindade.cadencia.tipo ∈ {diaria, semanal}` | BLOQUEIA |
+| **C-P08** | `cadencia.daily_notes == true` **sempre** — a camada de diário é obrigatória (`R-OBR-08`); `07-Diario/` presente, com `zona: diario` e `origem.tipo: obrigatorio`, e ausente de `excluidos[]` | BLOQUEIA |
 | **C-P09** | Todo `origem.tipo == humano` tem `citacao` **substring exata** de `transcricao[transcricao_n].resposta_literal`; todo `derivado` tem `deriva_de` apontando para componente existente | BLOQUEIA |
 | **C-P10** | Coerência entre `03-aprovacao.yaml` e o contrato (duplo hash, §10.6) | BLOQUEIA |
 | **C-P11** | Todos os YAML do run fazem parse e batem com o `schema_versao` | BLOQUEIA |
@@ -1902,8 +1953,13 @@ E registre no `log.md`, como primeira entrada, o conteúdo de `ajustes.jsonl` co
 | "Você quer usar Dataview ou Bases?" | Jargão puro. Iniciante responde ao acaso e você configura errado | Decida pela tabela §7.5. Só mencione o nome depois de instalado |
 | "Quer que eu crie tudo já ou só o básico?" | Ninguém escolhe "só o básico" quando ofertado assim | "Vou propor o mínimo que resolve o que você me contou. Depois a gente cresce." (afirmação, não pergunta) |
 | "Você pretende usar todo dia?" | Convida à mentira socialmente esperada | "Que compromissos fixos você já tem na semana?" (P0.5) |
-| "Qual seu objetivo com o vault?" | Produz discurso motivacional, zero valor de configuração | "Me conta a última vez que você perdeu uma informação e isso te custou algo." (P0.2) |
-| "Você é organizado?" | Julgamento moral disfarçado. Desorganizado mente; organizado não diz nada útil | "O que você anotou de verdade nos últimos 30 dias?" (E1) |
+| "Qual seu objetivo com o vault?" | Produz discurso motivacional, zero valor de configuração | As Quatro Funções (P3) — ranqueadas |
+| "Você é organizado?" | Julgamento moral disfarçado. Desorganizado mente; organizado não diz nada útil | "Descreve uma semana normal sua nesse projeto." (P2) |
+| **"Me conta a última vez que você perdeu uma informação e isso te custou algo."** | **Dor pressupõe histórico.** Quem monta o primeiro vault não tem passado no sistema: a única resposta possível é uma invenção educada — que o protocolo converteria em pasta | As Quatro Funções (P3) |
+| **"O que mais dá problema hoje?" / "Onde o processo trava?"** | Pergunta de diagnóstico. Ainda por cima obriga a pessoa a acusar um colega para responder | "Me descreve um processo de ponta a ponta — quem começa, quem passa pra quem, onde termina." (B2) — o gargalo aparece sozinho |
+| **"O que você anotou de verdade nos últimos 30 dias?"** | Auditoria da higiene do usuário. Mede disciplina passada, não uso futuro — e constrange | "Descreve uma semana normal sua nesse projeto." (P2) |
+| **"Está atualizado?"** (sobre documentação existente) | Não muda decisão nenhuma: o legado entra em `06-Fontes-Raw/` atualizado ou não | "Onde está?" — e deixe o `*ingest` revelar o estado |
+| **"Faltou alguma coisa?" / "Cobrimos tudo?"** | Auto-auditoria em voz alta. **Se falta pergunta, faça a pergunta — não pergunte se falta pergunta.** Cobertura é calculada contra a transcrição e verificada pelo `C-P19` | Faça a pergunta que falta, ou encerre |
 | "Quer ativar frontmatter YAML com tipagem?" | Jargão técnico sobre decisão que é sua | Silêncio. Configure e explique depois: "cada nota vai ter uma fichinha no topo pra eu conseguir montar painéis" |
 | "Você prefere estrutura por pasta ou por tag?" | Debate religioso de PKM. Não delegue guerra ideológica ao usuário | Decida: pasta para o que é excludente, tag para o que é transversal |
 | "Quer que eu use Zettelkasten / PARA / LYT?" | Vender método pelo nome. Se ela conhecesse, teria falado | Aplique o que servir, sem nomear |
@@ -2041,7 +2097,7 @@ compromisso que autorizou construir menos. O agente deve puxá-la sozinho, com E
 - [ ] Nenhuma resposta vaga foi aceita sem ao menos 1 Descida ao Concreto.
 - [ ] Contradições foram nomeadas e arbitradas pelo comportamento passado; a 2ª no mesmo campo
       excluiu o componente.
-- [ ] Os orçamentos foram respeitados: ≤18 de descoberta, ≤6 de ajuste, ≤2 por rodada.
+- [ ] Os orçamentos foram respeitados: ≤12 de descoberta, ≤6 de ajuste, ≤2 por rodada.
 - [ ] `cobertura == true` (C-P19 / VETO-1) — senão, a entrevista não acabou.
 
 **Contrato (F2)**

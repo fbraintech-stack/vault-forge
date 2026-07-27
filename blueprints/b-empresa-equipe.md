@@ -109,8 +109,8 @@ vault/
 │   ├── Docs-Internos/                   [imutavel]  B3 (POP, manual, planilha legada)
 │   ├── Transcricoes/                    [imutavel]  T1/T2
 │   └── Diversos/                        [imutavel]
-├── 07-Diario/                           [diario]    R-PASTA-07 (compromisso fixo em P0.5)
-│   └── Resumos/                         [diario]    derivado da cadência
+├── 07-Diario/                           [diario]    R-OBR-08 — NÚCLEO, sempre
+│   └── Resumos/                         [diario]    R-PASTA-07 — derivado da cadência
 ├── 12-Reunioes/                         [wiki]      R-PASTA-12 (T2 = "os dois")
 ├── index.md                             [wiki]      R-OBR-06
 └── log.md                               [wiki]      R-OBR-07
@@ -142,7 +142,7 @@ Contagem de 1º nível: 8 pastas. Alvo 7, teto 10 — cabe, mas `01-Empresas/` e
 | `bases` (ou `dataview`) | `paineis: [{nome, tipo_alvo, colunas[], filtro}]` — ex.: "Gargalos abertos" com `filtro: "status != resolvido"` |
 | `obsidian-git` | `auto_commit_min`, `push_automatico: false`, `mensagem_padrao` — **obrigatório** com 2–5 escritores |
 | `calendar` | `pasta_diario`, `formato_data` |
-| `obsidian-excalidraw-plugin` | `pasta` — só se citou "desenhar o fluxo" |
+| `obsidian-excalidraw-plugin` | `pasta` — **stack padrão (ESSENCIAL)**; em B o uso típico é desenhar o fluxo do processo |
 
 ### 5.4 Operações ativas
 
@@ -161,12 +161,16 @@ Contagem de 1º nível: 8 pastas. Alvo 7, teto 10 — cabe, mas `01-Empresas/` e
 
 | Item | Valor típico em B |
 |---|---|
-| `daily_notes` | `true` se há compromisso diário ou semanal fixo; `false` se só mensal |
+| `daily_notes` | **`true` — sempre.** Camada de núcleo (`R-OBR-08`). Com âncora mensal o registro fica mais esparso, mas não deixa de existir |
 | `weekly_notes` | `true` quando a âncora é mensal (fechamento) |
 | `resumo_periodico` | `semanal` na véspera da reunião de time; `mensal` se a âncora for o fechamento |
 | `gatilho` | Véspera da reunião recorrente citada em P0.5 |
 
-Regra dura: **nenhum compromisso fixo ⇒ sem daily notes** (C-P08 bloqueia). Em empresa isso é raro, mas acontece em time 100% assíncrono.
+> **O diário é núcleo, não opção.** `07-Diario/` + o tipo `daily` entram em **todo** vault gerado pelo kit (`R-OBR-08`), do mais completo ao mínimo. Nenhuma pergunta da entrevista decide se ele existe — P0.5 e o ramo decidem **o ritmo** e **o conteúdo** do registro. Motivo: o vault não serve só para não perder dado; serve para organizar o projeto, pesquisar e **saber o que falta**. O diário é o instrumento dessa terceira função.
+>
+> **O que o registro guarda em B:** o que o time fechou no dia, **a decisão e quem ficou com ela**, e a pendência com dono e data. Em equipe, pendência sem dono nomeado não é pendência — é reclamação.
+>
+> **Se P0.5 vier sem compromisso fixo:** o diário **continua existindo**. O que cai é o resumo periódico automático (`07-Diario/Resumos/`, `R-PASTA-07`, derivado de `cadencia.resumo_periodico`) e o registro passa a ser **por sessão de trabalho** em vez de por dia de calendário. A pendência com data (`- [ ] ... 📅 YYYY-MM-DD`) é obrigatória nos dois ritmos.
 
 ---
 
@@ -178,7 +182,7 @@ Regra dura: **nenhum compromisso fixo ⇒ sem daily notes** (C-P08 bloqueia). Em
 | Teto que bloqueia | **10** |
 | Teto de plugins | **7** |
 
-> `nivel_tecnico: iniciante` ⇒ **máximo 4 plugins**, cortando de baixo para cima na ordem `templater → bases → calendar → obsidian-git → quickadd → kanban → tasks → excalidraw → spaced-repetition`. Prevalece sobre o teto do arquétipo (C-P06). Atenção: com 2–5 escritores, `obsidian-git` é obrigatório e ocupa uma das 4 vagas.
+> `nivel_tecnico: iniciante` ⇒ **máximo 4 plugins**, cortando de baixo para cima na ordem `templater → bases → obsidian-git → tasks → excalidraw → quickadd → calendar → kanban → spaced-repetition`. Prevalece sobre o teto do arquétipo (C-P06). Atenção: com 2–5 escritores, `obsidian-git` é obrigatório e ocupa uma das 4 vagas.
 
 ---
 
@@ -190,7 +194,7 @@ Regra dura: **nenhum compromisso fixo ⇒ sem daily notes** (C-P08 bloqueia). Em
 | `11-Inbox-Demandas/` | Demanda interna já tem sistema (chamado, e-mail); não duplicar | `nao_citado` |
 | `09-Panoramas/` | Sem massa de páginas o painel nasce vazio | `nao_citado` |
 | `08-Canvas/` | Só entra se citou "mapa", "desenhar o fluxo", "diagrama" | `nao_citado` |
-| Plugin `obsidian-tasks-plugin` | A empresa já usa Trello/Asana; vault não vira gerenciador de tarefas | `pedido_sem_rotina` |
+| Fluxo de trabalho da equipe replicado no vault (colunas, atribuição, prazo de entrega) quando a empresa já usa Trello/Asana | Vault não vira gerenciador de tarefas de equipe — **mas o plugin `obsidian-tasks-plugin` permanece** (ESSENCIAL), para a pendência ancorada na página: *"falta confirmar esse número com o financeiro"*. Escopos diferentes, sem sincronia entre eles | `pedido_sem_rotina` |
 | Board kanban pedido por um diretor que não descreveu uso | Feature sem rotina | `pedido_sem_rotina` |
 | `03-Operacoes/Agentes-IA/` | Ninguém citou agente de IA em operação | `nao_citado` |
 | Estrutura por departamento quando B1 oscilou duas vezes entre "todo mundo escreve" e "só eu escrevo" | Segunda contradição no mesmo campo | `contradicao_repetida` |

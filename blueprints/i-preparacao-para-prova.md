@@ -98,7 +98,7 @@ vault/
 ├── 06-Fontes-Raw/                       [imutavel]  R-OBR-04 — path FIXO
 │   ├── Aprendizado/                     [imutavel]  R-RAW-01 (aula, PDF, apostila)
 │   └── Diversos/                        [imutavel]
-├── 07-Diario/                           [diario]    R-PASTA-07 — estudo diário
+├── 07-Diario/                           [diario]    R-OBR-08 — NÚCLEO, sempre (aqui o ritmo é diário)
 ├── index.md                             [wiki]      R-OBR-06 — o painel de cobertura do edital
 └── log.md                               [wiki]      R-OBR-07
 ```
@@ -128,7 +128,9 @@ O campo `conceito_raiz` do tipo `erro` é o que transforma caderno de erro em di
 | `calendar` | `pasta_diario`, `formato_data` |
 | `bases` (ou `dataview`) | `paineis: [{nome, tipo_alvo, colunas[], filtro}]` — ex.: "Erros por conceito raiz", `tipo_alvo: [erro]`, `colunas: [conceito_raiz, created]` |
 
-Com teto de 4 plugins, esses quatro são exatamente a configuração-alvo. Não sobra vaga: kanban, tasks e excalidraw ficam de fora por regra.
+Com teto de 4 plugins, esses quatro são exatamente a configuração-alvo. Não sobra vaga: kanban, `tasks` e `excalidraw` ficam de fora.
+
+> ⚠️ **Atenção ao motivo do corte.** `tasks` e `excalidraw` são **ESSENCIAIS** no stack de referência (seção 3.5 de `docs/pt-BR/05-stack-e-plugins.md`). Aqui eles caem **por teto**, não por serem dispensáveis — registre em `excluidos[]` com `motivo_classe: fora_do_teto`. Em I o corte se sustenta porque o cronograma de estudo já vive fora do vault e a matéria é texto, não diagrama. **Se o estudante for `intermediario` ou `avancado`, o teto sobe e os dois entram.**
 
 ### 5.4 Operações ativas
 
@@ -147,12 +149,19 @@ Com teto de 4 plugins, esses quatro são exatamente a configuração-alvo. Não 
 
 | Item | Valor típico em I |
 |---|---|
-| `daily_notes` | **`true`** — estudo diário é a norma; a daily registra o que foi visto e os erros do dia |
+| `daily_notes` | **`true` — sempre** (`R-OBR-08`). Em I o ritmo é diário por natureza: a daily registra o que foi visto e os erros do dia |
 | `weekly_notes` | `false` |
 | `resumo_periodico` | `semanal`, na véspera do dia de revisão ou do simulado |
 | Prazo com data (I1) | **Contagem regressiva + marcos** a partir da data da prova — obrigatório |
 
 A contagem regressiva não é enfeite: é o que reorganiza a prioridade das matérias conforme a prova se aproxima, e é o único arquétipo em que a estrutura tem data de validade conhecida.
+
+
+> **O diário é núcleo, não opção.** `07-Diario/` + o tipo `daily` entram em **todo** vault gerado pelo kit (`R-OBR-08`), do mais completo ao mínimo. Nenhuma pergunta da entrevista decide se ele existe — P0.5 e o ramo decidem **o ritmo** e **o conteúdo** do registro. Motivo: o vault não serve só para não perder dado; serve para organizar o projeto, pesquisar e **saber o que falta**. O diário é o instrumento dessa terceira função.
+>
+> **O que o registro guarda em I:** **o que estudou, o que errou e o que precisa revisar** — o erro do dia é o insumo mais valioso deste arquétipo. A pendência vira o agendamento da revisão (`- [ ] revisar {tópico} 📅 YYYY-MM-DD`), que é o que conecta o diário à revisão espaçada.
+>
+> **Se P0.5 vier sem compromisso fixo:** o diário **continua existindo**. O que cai é o resumo periódico automático (`07-Diario/Resumos/`, `R-PASTA-07`, derivado de `cadencia.resumo_periodico`) e o registro passa a ser **por sessão de trabalho** em vez de por dia de calendário. A pendência com data (`- [ ] ... 📅 YYYY-MM-DD`) é obrigatória nos dois ritmos.
 
 ---
 
@@ -164,7 +173,7 @@ A contagem regressiva não é enfeite: é o que reorganiza a prioridade das mat�
 | Teto que bloqueia | **6** |
 | Teto de plugins | **4** |
 
-> `nivel_tecnico: iniciante` ⇒ **máximo 4 plugins**, cortando de baixo para cima na ordem `templater → bases → calendar → obsidian-git → quickadd → kanban → tasks → excalidraw → spaced-repetition`. Em I o teto do arquétipo já é 4, então coincidem (C-P06).
+> `nivel_tecnico: iniciante` ⇒ **máximo 4 plugins**, cortando de baixo para cima na ordem `templater → bases → obsidian-git → tasks → excalidraw → quickadd → calendar → kanban → spaced-repetition`. Em I o teto do arquétipo já é 4, então coincidem (C-P06).
 >
 > ⚠️ Atenção ao corte: `spaced-repetition` é o **último** da ordem. Se I3 = revisa e o estudante é iniciante, é preciso cortar outro plugin para mantê-lo — normalmente `bases`. Registre o corte em `excluidos[]` com `motivo_classe: fora_do_teto`.
 
@@ -181,7 +190,7 @@ As subpastas de `Materias/` **não contam** para o teto de 1º nível: `Materias
 | `Erros/` com I2 = "só leio, não faço questão" | Caderno de erro sem questão resolvida nasce vazio | `nao_citado` |
 | Matéria do edital que a pessoa disse que já domina e não vai estudar | Pasta sem uso previsto nos próximos 30 dias | `nao_citado` |
 | Cronograma detalhado de 8 meses gerado pelo agente | Planejamento inventado sem lastro; Armadilha 9 | `pedido_sem_rotina` |
-| Gerenciador de tarefas / plugin `obsidian-tasks-plugin` | Estudo já tem cronograma fora do vault | `pedido_sem_rotina` |
+| Cronograma de estudo replicado dentro do vault | O cronograma já vive fora e não se beneficia de estar aqui. **Não confundir com o plugin `obsidian-tasks-plugin`**, que é ESSENCIAL e trata de outra coisa: *"revisar este conceito quando chegar o gabarito"*. Em I ele pode cair, mas só **por teto** (`fora_do_teto`), nunca por já existir cronograma externo | `pedido_sem_rotina` |
 | `12-Reunioes/`, `11-Inbox-Demandas/`, `10-Contrato-e-Metas/` | Não há terceiro demandante nem contrato | `nao_citado` |
 | `bases` quando iniciante e I3 = revisa | Corte para manter `spaced-repetition` dentro das 4 vagas | `fora_do_teto` |
 | Estrutura por banca depois de a pessoa mudar duas vezes a resposta de I1 | Segunda contradição no mesmo campo | `contradicao_repetida` |

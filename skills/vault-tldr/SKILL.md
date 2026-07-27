@@ -5,6 +5,12 @@ description: Fecha a sessão de trabalho — resume decisões, informações nov
 
 # vault-tldr — fechar a sessão sem perder o fio
 
+> **Escopo.** Esta skill cobre o caso simples: sessão curta, um destino, uma página. Para a
+> **sessão longa** — muitas decisões, caminhos descartados, vários agentes, ou risco de salvar
+> duas vezes — use a operação canônica `*save` (skill `vault-save`), que destila em cinco
+> categorias, mostra o plano antes de escrever e é idempotente. Em divergência de procedimento,
+> `vault-save` vence.
+
 Uma sessão de trabalho que termina sem registro custa a próxima sessão inteira em reconstrução de
 contexto. Esta skill converte a conversa em três artefatos: uma **página**, uma **entrada de log**
 e um **ponteiro de retomada**.

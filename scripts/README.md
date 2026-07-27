@@ -54,7 +54,7 @@ Várias zonas imutáveis: separe por `:` (ex.: `06-Fontes:99-Arquivo-Morto`).
 | `githooks/pre-commit` | Executor de VETO-3 (zona imutável) e VETO-15 (log append-only). Bloqueia o commit | bash |
 | `githooks/install.sh` | Instala os hooks, configura `core.hooksPath` **e relê para confirmar** | bash |
 | `githooks/install.ps1` | O mesmo, em PowerShell | pwsh / Windows PowerShell |
-| `vault-doctor.sh` | Health-check, 13 checks, exit code agregado | bash |
+| `vault-doctor.sh` | Health-check, 14 checks, exit code agregado | bash |
 | `vault-doctor.ps1` | O mesmo, em PowerShell | pwsh / Windows PowerShell |
 | `Gerar-Resumo-Semana.ps1` | Resumo periódico a partir do log append-only | pwsh / Windows PowerShell |
 
@@ -135,6 +135,7 @@ Checks implementados nesta referência:
 | C17 | Fonte depositada na zona imutável e nunca ingerida | WARN |
 | C19 | Log acima do limite de linhas (rotação devida) | WARN |
 | C20 | Fato duro sem link para fonte nem marcação de hipótese | WARN |
+| C21 | Configuração das daily notes: `format` declarado, plano, pasta existente e nomes conferindo | FAIL / WARN |
 
 Os checks restantes do dossiê (C09 hashes da zona, C10 cobertura de veto, C11 idempotência
 dos scripts, C13 auditoria de bypass, C15/C16/C18 métricas de conteúdo) exigem o manifesto de
@@ -144,6 +145,26 @@ implementado é exatamente o defeito que VETO-10 existe para impedir.
 
 Detecção da armadilha do template duplicado: C03 reprova arquivo cujas duas primeiras linhas
 são `---`, que é a assinatura de dois mecanismos de template aplicados sobre a mesma nota.
+
+### C21 em detalhe — por que o formato de data é requisito, não estética
+
+O formato plano (`YYYY-MM-DD`, sem subpasta por ano) **não é preferência**: os comandos
+`Daily notes: Open previous/next daily note` deixam de funcionar quando o formato contém
+separador de pasta. Como a camada de diário é núcleo e a navegação temporal do kit se apoia
+nesses comandos e no `.base`, um formato com barra quebra o uso diário do vault sem emitir
+erro nenhum — o comando simplesmente não aparece na paleta.
+
+Os quatro casos, com a saída real:
+
+| Situação | Severidade | Mensagem |
+|---|---|---|
+| `format` ausente | **WARN** | o default funciona, mas o requisito fica desprotegido contra mudança futura |
+| `format` com `/` | **FAIL** | quebra a navegação; trocar por `YYYY-MM-DD` e mover as dailies para uma pasta única |
+| `folder` inexistente | **FAIL** | mesma classe da armadilha A9 — caminho apontando para o vazio |
+| Arquivos fora do formato | **WARN** | dailies órfãs que a navegação não alcança; renomear ou ajustar o `format` |
+
+Verificado nos cinco cenários (os quatro acima mais o caso correto) nas duas implementações,
+com exit codes `0` / `1` / `2` conferindo entre `vault-doctor.sh` e `vault-doctor.ps1`.
 
 `WARN` que aparece por falta de configuração (`WIKI_DIRS`, `CONTRACT_DIRS`, `UI_STATE_FILES`
 não definidos) fecha com uma linha no `.vaultforge/config`. **Todo `WARN` tem fechamento em um

@@ -54,7 +54,7 @@ macros, no broken frontmatter.
 
 | Type | Human variant | Agent variant | Default destination folder |
 |---|---|---|---|
-| `daily` | `Daily.md` | `Daily.agent.md` | `07-Diario/` |
+| `daily` **(core)** | `Daily.md` | `Daily.agent.md` | `07-Diario/` |
 | `fonte` | `Fonte.md` | `Fonte.agent.md` | `06-Fontes-Raw/` |
 | `reuniao` | `Reuniao.md` | `Reuniao.agent.md` | `12-Reunioes/` |
 | `pessoa` | `Pessoa.md` | `Pessoa.agent.md` | `02-Pessoas/` |
@@ -66,8 +66,28 @@ macros, no broken frontmatter.
 | `decisao` | `Decisao.md` | `Decisao.agent.md` | `05-Conhecimento/Decisoes/` |
 | `resumo-semana` | `Resumo-Semana.md` | `Resumo-Semana.agent.md` | `07-Diario/Resumos/` |
 
+> **`daily` is irreducible core** (`nucleo: true` in `types.yaml`). It exists in every vault this kit
+> generates, including the minimal one, and is **not derived from the interview** — the interview
+> defines the content and the rhythm of the record, never whether the journal exists.
+> See `docs/en/02-architecture.md` §3.1.
+
 `types.yaml` — the contract: for each type, the folder, the mandatory fields, the optional ones and
 the closed vocabulary for `status`. It's the file `vault-lint` consumes in check 5.
+
+### Document template — not a page type
+
+| File | Produces | Audience |
+|---|---|---|
+| `Manual-de-Uso.agent.md` | `<schema zone>/Manual de Uso.md` | the **human** who owns the vault |
+
+The manual is the counterpart of `AGENTS.md`: one tells the agent what it may do, the other tells
+the person what to type. It is **parameterised by the interview contract** (folders, types,
+plugins, operations, cadence and git policy vary per vault) and is generated in phase F4 by the
+`vault-schema` skill. The manual's body is pt-BR — it is written for the vault's owner.
+
+> It does **not** go into `types.yaml` and does **not** count towards F4's
+> `count(types) == count(templates)` postcondition. There is no human `.md` variant: nobody
+> creates a manual from inside Obsidian.
 
 ---
 

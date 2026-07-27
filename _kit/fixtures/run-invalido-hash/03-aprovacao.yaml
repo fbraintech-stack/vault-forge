@@ -1,5 +1,5 @@
 schema: "memex-kit/aprovacao"
-schema_versao: "2.0"
+schema_versao: "3.0"
 run_id: "2026-07-26-a1"
 
 historico:
@@ -20,7 +20,7 @@ historico:
     revisao_apresentada: 2
     apresentacao:
       arquivo: "apresentacao-rev2.md"
-      sha256: "sha256:254221a77a263b652ee9eea0e9c930380f47d5826799c3f33bacf831f48b3ce5"
+      sha256: "sha256:98bf4b5aa413304dce1728e9466bea119b7b2135123d923f98474ad09ddc9d22"
       apresentado_em: "2026-07-26T14:39:10-03:00"
     objeto_aprovado:
       arquivo: "02-contrato.yaml"

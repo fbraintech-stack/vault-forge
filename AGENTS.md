@@ -73,13 +73,17 @@ Confira, nesta ordem:
 
 ---
 
-## 4. As três camadas (o modelo)
+## 4. As quatro camadas (o modelo)
 
 | Camada | Papel | Quem escreve | Mutabilidade |
 |---|---|---|---|
 | **Fontes brutas** | A verdade de origem: transcrições, PDFs, documentos | O humano deposita | **Imutável** — protegida por git hook |
 | **Wiki** | O conhecimento curado e interligado | O agente de IA | Reescrita livremente |
 | **Schema** | As regras de operação (`AGENTS.md` + `types.yaml`) | Humano e agente, em conjunto | Coevolução |
+| **Diário** (`07-Diario/`) | O registro do trabalho: o que foi feito, o que foi decidido, **o que ficou pendente** e as páginas tocadas | Humano e agente | Append durante o dia |
+
+**As quatro são núcleo.** Nenhuma é derivada da entrevista. O diário entra em todo vault, inclusive
+no mínimo: a entrevista descobre **o que precisa estar nele** e **com que ritmo**, nunca se ele existe.
 
 **Regra de ouro:** quando a fonte e a wiki divergem, **atualize a wiki** e registre a divergência.
 A fonte é intocável. Não a "corrija" — ela é o que foi dito, não o que deveria ter sido dito.
@@ -102,7 +106,7 @@ A fonte é intocável. Não a "corrija" — ela é o que foi dito, não o que de
 
 - **Metodologia e modelo conceitual** → [`docs/pt-BR/01-metodologia.md`](docs/pt-BR/01-metodologia.md)
 - **Arquitetura de pastas** → [`docs/pt-BR/02-arquitetura.md`](docs/pt-BR/02-arquitetura.md)
-- **Operações canônicas** (ingest, query, lint…) → [`docs/pt-BR/03-operacoes.md`](docs/pt-BR/03-operacoes.md)
+- **Operações canônicas** (ingest, query, lint, save…) → [`docs/pt-BR/03-operacoes.md`](docs/pt-BR/03-operacoes.md)
 - **Convenções** (nomes, datas, links, tags, log) → [`docs/pt-BR/04-convencoes.md`](docs/pt-BR/04-convencoes.md)
 - **Stack e plugins** → [`docs/pt-BR/05-stack-e-plugins.md`](docs/pt-BR/05-stack-e-plugins.md)
 - **Processo de setup** → [`docs/pt-BR/06-processo-de-setup.md`](docs/pt-BR/06-processo-de-setup.md)

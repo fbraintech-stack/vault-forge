@@ -443,7 +443,11 @@ Per-check output: `PASS` / `WARN` / `FAIL`. Aggregate exit code:
 - [ ] `08-aceite.md` contains `aceito_por` and `aceito_em`
 - [ ] The doctor's **literal** output pasted into the acceptance file
 - [ ] `_kit/runs/<run_id>/` committed
-- [ ] Daily operations document delivered (what the owner types day to day)
+- [ ] Daily operations document delivered (what the owner types day to day) — all four criteria below, each verifiable:
+  - [ ] The file exists at `<zonas.schema.path>/Manual de Uso.md`
+  - [ ] **Zero occurrences of `{{`** in the file (no template placeholder left unsubstituted)
+  - [ ] Every contract folder with `container: false` is named in the file
+  - [ ] Every `id` in the contract's `tipos[]` is named in the file
 - [ ] `state.json` == `LIVE`
 
 ---

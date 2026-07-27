@@ -23,6 +23,7 @@
 #   UI_STATE_FILES=.obsidian/workspace.json
 #   LOG_MAX_LINES=800
 #   REQUIRED_HEADINGS=Zonas:Operacoes canonicas:Nomenclatura:Frontmatter:Vetos ativos:Comandos
+#   DAILY_NOTES_FILE=.obsidian/daily-notes.json   # usado por C21
 
 set -u
 
@@ -71,6 +72,7 @@ CONTRACT_DIRS=$(cfg CONTRACT_DIRS "")
 UI_STATE_FILES=$(cfg UI_STATE_FILES "")
 LOG_MAX_LINES=$(cfg LOG_MAX_LINES "800")
 REQUIRED_HEADINGS=$(cfg REQUIRED_HEADINGS "Zonas:Operacoes:Nomenclatura:Frontmatter:Vetos:Comandos")
+DAILY_NOTES_FILE=$(cfg DAILY_NOTES_FILE ".obsidian/daily-notes.json")
 
 PASS_N=0; WARN_N=0; FAIL_N=0
 
@@ -115,6 +117,37 @@ wiki_files() {
     fi
 }
 
+# Converte um formato moment (plano) em ERE ancorado. Ecoa vazio e retorna 1 se
+# encontrar um token que nao sabe traduzir — melhor nao verificar do que
+# produzir divergencia falsa.
+fmt_to_regex() {
+    local f="$1" out="" i=0 n ch c2 run
+    n=${#f}
+    while [ "$i" -lt "$n" ]; do
+        ch=$(printf '%s' "$f" | cut -c $((i+1)))
+        case "$ch" in
+            [A-Za-z])
+                run=""
+                while [ "$i" -lt "$n" ]; do
+                    c2=$(printf '%s' "$f" | cut -c $((i+1)))
+                    [ "$c2" = "$ch" ] || break
+                    run="$run$c2"; i=$((i+1))
+                done
+                case "$run" in
+                    YYYY|GGGG)                  out="$out[0-9]{4}" ;;
+                    YY|MM|DD|HH|hh|mm|ss|WW|GG) out="$out[0-9]{2}" ;;
+                    M|D|H|h|m|s|W)              out="$out[0-9]{1,2}" ;;
+                    MMM|MMMM|ddd|dddd)          out="$out[A-Za-z]+" ;;
+                    *) return 1 ;;
+                esac
+                ;;
+            .)  out="$out\\."; i=$((i+1)) ;;
+            *)  out="$out$ch"; i=$((i+1)) ;;
+        esac
+    done
+    printf '^%s$' "$out"
+}
+
 immutable_files() {
     [ -n "$IMMUTABLE_ZONE" ] || return 0
     local rest="$IMMUTABLE_ZONE" z
@@ -130,7 +163,7 @@ out "-------------------------------------------------------------"
 
 if [ "$DRY_RUN" -eq 1 ]; then
     out "[DRY-RUN] checks que seriam executados:"
-    out "  C01 C02 C03 C04 C05 C06 C07 C08 C12 C14 C17 C19 C20"
+    out "  C01 C02 C03 C04 C05 C06 C07 C08 C12 C14 C17 C19 C20 C21"
     out "  (somente leitura — o doctor nunca escreve no vault)"
     exit 0
 fi
@@ -389,6 +422,65 @@ if want C20; then
             result C20 WARN "VETO-7 · fato duro sem link para fonte nem marcacao de hipotese:$suspeitas"
         else
             result C20 PASS "todo fato duro tem fonte linkada ou marcacao de hipotese"
+        fi
+    fi
+fi
+
+# ---------------------------------------------------------------- C21 -------
+# Formato de data das dailies: requisito funcional, nao preferencia estetica.
+# Formato com '/' quebra os comandos 'Daily notes: Open previous/next daily note'.
+if want C21; then
+    if [ ! -f "$DAILY_NOTES_FILE" ]; then
+        result C21 WARN "$DAILY_NOTES_FILE nao existe — o formato das dailies fica no default e sem protecao contra mudanca futura. Feche com: crie o arquivo com {\"folder\": \"<pasta-do-diario>\", \"format\": \"YYYY-MM-DD\"}"
+    else
+        dn_fmt=$(sed -n 's/.*"format"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$DAILY_NOTES_FILE" | head -n 1)
+        dn_dir=$(sed -n 's/.*"folder"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$DAILY_NOTES_FILE" | head -n 1)
+        c21_fail=""; c21_warn=""
+
+        # 1. format declarado explicitamente
+        if [ -z "$dn_fmt" ]; then
+            c21_warn="$c21_warn format-ausente(o default funciona, mas o requisito fica desprotegido; declare \"format\": \"YYYY-MM-DD\" em $DAILY_NOTES_FILE)"
+        else
+            # 2. format plano, sem separador de pasta
+            case "$dn_fmt" in
+                */*) c21_fail="$c21_fail format='$dn_fmt'-tem-barra(quebra 'Daily notes: Open previous/next daily note'; troque por \"YYYY-MM-DD\" e mova as dailies para uma pasta unica)" ;;
+            esac
+        fi
+
+        # 3. pasta declarada existe (mesma classe da armadilha A9)
+        if [ -n "$dn_dir" ] && [ ! -d "$dn_dir" ]; then
+            c21_fail="$c21_fail folder='$dn_dir'-nao-existe(armadilha A9; crie a pasta ou corrija o caminho em $DAILY_NOTES_FILE)"
+        fi
+
+        # 4. nomes dos arquivos batem com o format declarado (nao-recursivo:
+        #    subpastas do diario, como Resumos/, tem nomenclatura propria)
+        if [ -n "$dn_fmt" ] && [ -z "$c21_fail" ] && [ -n "$dn_dir" ] && [ -d "$dn_dir" ]; then
+            rx=$(fmt_to_regex "$dn_fmt") || rx=""
+            if [ -z "$rx" ]; then
+                c21_warn="$c21_warn token-nao-reconhecido-em-'$dn_fmt'(divergencia de nomes NAO verificada)"
+            else
+                total=0; diverg=0; exemplos=""
+                for df in "$dn_dir"/*.md; do
+                    [ -f "$df" ] || continue
+                    total=$((total+1))
+                    b=$(basename "$df" .md)
+                    if ! printf '%s\n' "$b" | grep -Eq "$rx"; then
+                        diverg=$((diverg+1))
+                        [ "$diverg" -le 3 ] && exemplos="$exemplos $b"
+                    fi
+                done
+                if [ "$diverg" -gt 0 ]; then
+                    c21_warn="$c21_warn $diverg-de-$total-daily(s)-fora-do-format(ex.:$exemplos — dailies orfas que a navegacao nao alcanca; renomeie-as para '$dn_fmt' ou ajuste o format)"
+                fi
+            fi
+        fi
+
+        if [ -n "$c21_fail" ]; then
+            result C21 FAIL "daily notes:$c21_fail"
+        elif [ -n "$c21_warn" ]; then
+            result C21 WARN "daily notes:$c21_warn"
+        else
+            result C21 PASS "daily notes: format='$dn_fmt' plano${dn_dir:+, pasta '$dn_dir' existe}${dn_dir:+, nomes conferem}"
         fi
     fi
 fi

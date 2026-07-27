@@ -295,6 +295,29 @@ the evaluation never happened.
 - A daily entry ceiling.
 - **Mandatory draining:** an item captured and not processed after N days becomes a `WARN` (`C16`).
 
+
+---
+
+### A9 · A plugin path pointing at a folder that doesn't exist
+
+**The defect.** In Excalidraw's `data.json`, `templateFilePath` pointed at
+`Excalidraw/Template.excalidraw` — **a folder that did not exist in that vault** (drawings went
+to `08-Canvas`, per the `folder` key). It was a leftover factory default, never reviewed. The
+consequence: drawing creation broke, and the error message didn't point at the cause.
+
+**Why it's the same family as A4 (orphaned templates).** Plugin config stores **paths as text**,
+and text goes unverified until someone uses the feature. A wrong path in JSON is
+indistinguishable from a right one — until it fails.
+
+**Counter-mechanism:**
+- **Folder before plugin.** Every destination folder (`{{CANVAS}}` for Excalidraw,
+  `{{TEMPLATES}}` for Templater) exists **before** the plugin is enabled.
+- **An empty field beats a wrong field.** The kit ships `templateFilePath: ""`,
+  `cropFolder: ""` and `annotateFolder: ""`: empty falls back to the plugin's default; a wrong
+  path breaks silently. Only fill it in after the file exists.
+- **Smoke test in validation:** create a drawing and confirm it was born in the right folder
+  (Stage 4 of `obsidian/README.en.md`).
+
 ---
 
 ## 4. Final rule

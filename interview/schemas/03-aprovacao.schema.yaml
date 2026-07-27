@@ -1,6 +1,6 @@
 # ============================================================================
 # schema: memex-kit/aprovacao
-# schema_versao: "2.0"
+# schema_versao: "3.0"
 # arquivo alvo: _kit/runs/<run_id>/03-aprovacao.yaml
 # fase: F2
 # ============================================================================
@@ -140,7 +140,7 @@ aprovacao_vigente: integer|null   # [OBR] número da rodada válida em historico
 # EXEMPLO PREENCHIDO (caso fictício, hashes truncados para leitura)
 # ----------------------------------------------------------------------------
 # schema: "memex-kit/aprovacao"
-# schema_versao: "2.0"
+# schema_versao: "3.0"
 # run_id: "2026-07-26-a1"
 # historico:
 #   - rodada: 1

@@ -35,6 +35,31 @@
 
 
 # -----------------------------------------------------------------------------
+# 1b. CREDENCIAIS DENTRO DE data.json — NUNCA VERSIONAR
+# -----------------------------------------------------------------------------
+#
+# ⚠️ LEIA ANTES DE IGNORAR ESTA SEÇÃO.
+#
+# Este kit versiona os `data.json` dos plugins DE PROPÓSITO — a configuração é o
+# produto replicável. Mas alguns plugins gravam SEGREDO no mesmo arquivo, e aí a
+# regra geral vira vazamento.
+#
+# [VERIFICADO NO CÓDIGO-FONTE] O `obsidian-local-rest-api` grava a **chave de API**
+# e a **chave privada do certificado** via `saveData()`, ou seja, dentro do próprio
+# `data.json`. Versionar esse arquivo põe a credencial no histórico do git no
+# primeiro commit — e histórico não se apaga com um `rm`: exige reescrever a
+# história do repositório e **rotacionar a chave**, porque ela já vazou.
+#
+# Por isso a exclusão abaixo é NOMINAL, não um padrão amplo: excluir
+# `plugins/*/data.json` inteiro destruiria o propósito do kit.
+.obsidian/plugins/obsidian-local-rest-api/data.json
+
+# [KIT] Regra para novos plugins: antes de versionar o `data.json` de um plugin
+# que você acrescentar, ABRA O ARQUIVO e procure por chave, token, senha ou
+# certificado. Se houver, acrescente uma linha aqui. Um `data.json` só é seguro
+# de versionar depois de alguém ter olhado dentro dele.
+
+# -----------------------------------------------------------------------------
 # 2. CACHE E ÍNDICES — NÃO VERSIONAR
 # -----------------------------------------------------------------------------
 

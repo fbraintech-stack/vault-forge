@@ -129,7 +129,7 @@ path would collide with an existing file, the run aborts before writing a single
 | `campos_obrigatorios_por_tipo` | Without it there is no `types.yaml`, therefore no lint, therefore VETO-4 and the schema gate are born unexecutable |
 | `raw_nome_canonico` | It's the path the immutability hook protects. Without it, the veto can't be generated |
 | `artefatos_imutaveis[]` × `artefatos_que_amadurecem[]` | Zone is a property **of the artifact**, never of the topic (see §5) |
-| `cadencia` (daily / weekly / occasional) | Determines whether a journal folder exists and whether there's a periodic summary |
+| `cadencia` (daily / weekly / occasional) | Determines the **rhythm** of the journal (per calendar day vs. per work session) and whether there's a periodic summary. It does **not** determine whether the journal folder exists: `07-Diario/` is core and always ships |
 | `idioma` | Locks the language of templates and messages |
 | `sync` (git remote yes/no + URL + provider) | Determines whether hooks and auto-commit make sense |
 | `dado_sensivel` (boolean) + `sync_nuvem_permitido` | Input to VETO-16 |

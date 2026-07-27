@@ -105,6 +105,6 @@ pontuação de borda → colapso de espaços.
 | Gravar a linha só depois da resposta | Sessão interrompida perde a pergunta pendente; a retomada não sabe onde parou |
 | "Limpar" a `resposta_literal` | C-P09 falha em cascata: toda citação derivada daquela resposta perde o lastro e vira `default`, empurrando `densidade_default` acima de 0,30 e forçando o vault inteiro para o modo mínimo (M4) |
 | Reiniciar `n` a cada fase | `lastro[].transcricao_n` passa a apontar para duas linhas diferentes; o lastro fica ambíguo e inauditável |
-| Contar ajuste como descoberta | O teto de 18 vira ficção: o loop de confirmação consome silenciosamente o orçamento da entrevista |
+| Contar ajuste como descoberta | O teto de 12 vira ficção: o loop de confirmação consome silenciosamente o orçamento da entrevista |
 | Omitir `texto_canonico_hash` | Não há como provar que a pergunta calibrada foi a pergunta feita — e perguntas reescritas induzem respostas erradas |
 | Registrar paráfrase em `texto_enviado` | Mesmo efeito: a promessa de "texto literal" volta a depender da palavra do agente |

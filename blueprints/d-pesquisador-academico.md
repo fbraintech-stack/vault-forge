@@ -102,8 +102,8 @@ vault/
 │   ├── Papers/                          [imutavel]  R-RAW-01 (rótulo: "Artigos originais")
 │   ├── Transcricoes/                    [imutavel]  T1 (orientação, entrevista de campo)
 │   └── Diversos/                        [imutavel]
-├── 07-Diario/                           [diario]    R-PASTA-07 (se há compromisso fixo)
-│   └── Resumos/                         [diario]    derivado da cadência
+├── 07-Diario/                           [diario]    R-OBR-08 — NÚCLEO, sempre
+│   └── Resumos/                         [diario]    R-PASTA-07 — derivado da cadência
 ├── 12-Reunioes/                         [wiki]      R-PASTA-12 (T2 = "os dois" — orientação)
 ├── index.md                             [wiki]      R-OBR-06
 └── log.md                               [wiki]      R-OBR-07
@@ -134,7 +134,7 @@ Se D2 = gerenciador de referência, acrescentar `citekey` e `bibtex` ao `frontma
 | `bases` (ou `dataview`) | `paineis: [{nome, tipo_alvo, colunas[], filtro}]` — ex.: "Lidos sem comentário próprio", `filtro: "comentario_proprio == vazio"` |
 | `calendar` | `pasta_diario`, `formato_data` |
 | `obsidian-git` | `auto_commit_min`, `push_automatico: false`, `mensagem_padrao` |
-| `obsidian-excalidraw-plugin` | `pasta` — só se citou "desenhar o modelo/diagrama" |
+| `obsidian-excalidraw-plugin` | `pasta` — **stack padrão (ESSENCIAL)**; em D o uso típico é desenhar o modelo teórico |
 
 ### 5.4 Operações ativas
 
@@ -153,12 +153,16 @@ Se D2 = gerenciador de referência, acrescentar `citekey` e `bibtex` ao `frontma
 
 | Item | Valor típico em D |
 |---|---|
-| `daily_notes` | `true` só se há compromisso fixo (seminário, laboratório, bloco de escrita agendado) |
+| `daily_notes` | **`true` — sempre.** Camada de núcleo (`R-OBR-08`). Sem compromisso fixo, o registro é **por sessão de leitura/escrita** em vez de diário |
 | `weekly_notes` | `true` quando a âncora é a orientação quinzenal |
 | `resumo_periodico` | `semanal` ou `quinzenal`, na **véspera** da orientação |
 | Prazo com data (D4) | **Contagem regressiva + marcos** a partir da data da qualificação/defesa/relatório |
 
-Pesquisador sem compromisso fixo é comum. Nesse caso: **sem daily notes**, só captura sob demanda (C-P08 bloqueia daily).
+> **O diário é núcleo, não opção.** `07-Diario/` + o tipo `daily` entram em **todo** vault gerado pelo kit (`R-OBR-08`), do mais completo ao mínimo. Nenhuma pergunta da entrevista decide se ele existe — P0.5 e o ramo decidem **o ritmo** e **o conteúdo** do registro. Motivo: o vault não serve só para não perder dado; serve para organizar o projeto, pesquisar e **saber o que falta**. O diário é o instrumento dessa terceira função.
+>
+> **O que o registro guarda em D:** **o que leu e o que a leitura mudou** — não o resumo do paper (isso é página de fonte), mas o efeito: que hipótese caiu, que argumento ficou mais forte, que buraco apareceu. A pendência é o próximo passo de leitura ou de experimento, com data.
+>
+> **Se P0.5 vier sem compromisso fixo:** o diário **continua existindo**. O que cai é o resumo periódico automático (`07-Diario/Resumos/`, `R-PASTA-07`, derivado de `cadencia.resumo_periodico`) e o registro passa a ser **por sessão de trabalho** em vez de por dia de calendário. A pendência com data (`- [ ] ... 📅 YYYY-MM-DD`) é obrigatória nos dois ritmos.
 
 ---
 
@@ -170,7 +174,7 @@ Pesquisador sem compromisso fixo é comum. Nesse caso: **sem daily notes**, só 
 | Teto que bloqueia | **8** |
 | Teto de plugins | **6** |
 
-> `nivel_tecnico: iniciante` ⇒ **máximo 4 plugins**, cortando de baixo para cima na ordem `templater → bases → calendar → obsidian-git → quickadd → kanban → tasks → excalidraw → spaced-repetition`. Prevalece sobre o teto do arquétipo (C-P06).
+> `nivel_tecnico: iniciante` ⇒ **máximo 4 plugins**, cortando de baixo para cima na ordem `templater → bases → obsidian-git → tasks → excalidraw → quickadd → calendar → kanban → spaced-repetition`. Prevalece sobre o teto do arquétipo (C-P06).
 
 ---
 

@@ -73,13 +73,19 @@ explicit approval. Only then does a single file get created.
 
 ---
 
-## The three layers
+## The four layers
 
 | Layer | Role | Who writes | Mutability |
 |---|---|---|---|
 | **Raw sources** | Ground truth | You drop them in | **Immutable** — enforced by git hook |
 | **Wiki** | Curated, interlinked knowledge | The AI agent | Freely rewritten |
 | **Schema** | Operating rules | Both of you | Co-evolving |
+| **Journal** | The record of the work: what was done, what was decided and **what is still pending** | Both of you | Appended throughout the day |
+
+All four ship in **every** generated vault, including the minimal one. The journal in particular is
+not optional and is never asked about in the interview: a vault does not exist only to avoid losing
+data — it exists to organize the project, to search it, and to know what is missing. Without a
+journal, the vault stores what is known but does not know what is left to do.
 
 **Golden rule:** when a source and the wiki disagree, update the **wiki** and record the
 divergence. The source is what was said — not what should have been said.

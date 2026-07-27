@@ -1,7 +1,7 @@
 schema: "memex-kit/entrevista"
-schema_versao: "2.0"
+schema_versao: "3.0"
 run_id: "2026-07-26-a1"
-imutavel_desde: "2026-07-26T14:29:40-03:00"
+imutavel_desde: "2026-07-26T14:13:10-03:00"
 
 ambiente:
   origem: F0
@@ -28,7 +28,7 @@ arquetipo:
   confianca: alta
   secundario: null
   camadas_secundarias: []
-  definido_na_pergunta: "P0.1"
+  definido_na_pergunta: "P1"
 
 trindade:
   fonte:
@@ -63,20 +63,44 @@ frentes:
     bloco: MARKETING
     entregaveis: ["definição do produto", "plano do lançamento", "desenho do funil"]
 
-dores:
-  - id: D1
-    descricao: "Levou 40 minutos para achar o que tinha sido decidido sobre o funil em abril"
-    tipo: recuperacao
-    prioridade: 1
+funcoes:
+  - id: F-FAZER
+    rank: 1
+    label: "saber o que fazer"
+  - id: F-ORG
+    rank: 2
+    label: "organizar"
+  - id: F-PESQ
+    rank: 3
+    label: "pesquisar"
+  - id: F-CONT
+    rank: 4
+    label: "dar continuidade"
+
+diario:
+  ritmo: por_sessao
+  ancora: "segunda-feira"
+  secoes:
+    - "## Feito hoje"
+    - "## Decisões"
+    - "## Em aberto"
+    - "## Inbox rápido"
 
 criterio_de_sucesso:
   - id: CS1
-    deriva_de: D1
-    enunciado: "Perguntar ao vault 'o que combinamos sobre o funil' devolve resposta com link para a fonte"
-    medida: "tempo até a resposta com citação"
-    alvo: "menos de 2 minutos"
+    deriva_de: F-FAZER
+    enunciado: "Abrir o vault na segunda de manhã e ver, numa tela, o que ficou em aberto da semana anterior"
+    medida: "existe uma visão única de pendências, sem precisar abrir mais de uma página"
+    alvo: "menos de 1 minuto até a lista"
     horizonte: "14 dias após o scaffold"
     verificavel_por: "o próprio dono, na primeira segunda-feira depois de 2 semanas"
+  - id: CS2
+    deriva_de: F-ORG
+    enunciado: "Perguntar ao vault quem cuida do quê em cada uma das três empresas e receber resposta com link"
+    medida: "resposta com citação de página"
+    alvo: "resposta correta na primeira tentativa"
+    horizonte: "14 dias após o scaffold"
+    verificavel_por: "o próprio dono"
 
 demandantes:
   - nome: "Marina"
@@ -88,7 +112,7 @@ sensibilidade:
   dado_sensivel: false
   regra_aplicavel: null
   sync_nuvem_permitido: true
-  perguntado_em: "P0.7"
+  perguntado_em: "P7"
 
 preferencias_declaradas:
   git_desejado: true
@@ -101,52 +125,57 @@ contradicoes: []
 lastro:
   - campo: "arquetipo.primario"
     tipo: humano
-    pergunta_id: "P0.1"
+    pergunta_id: "P1"
     transcricao_n: 1
     citacao: "É pra um cliente que eu atendo como PJ, o Grupo Aurora"
-  - campo: "dores[0]"
+  - campo: "frentes"
     tipo: humano
-    pergunta_id: "P0.2"
+    pergunta_id: "P2"
     transcricao_n: 2
-    citacao: "levei uns 40 minutos procurando o que a gente tinha decidido em abril"
+    citacao: "automação interna e os lançamentos de produto digital"
   - campo: "trindade.fonte"
     tipo: humano
-    pergunta_id: "P0.3"
+    pergunta_id: "P2"
+    transcricao_n: 2
+    citacao: "a call gravada com a Marina, e ela manda documento e planilha no Drive"
+  - campo: "funcoes[0]"
+    tipo: humano
+    pergunta_id: "P3"
     transcricao_n: 3
-    citacao: "Toda semana tem call gravada com a Marina, e ela manda documento e planilha no Drive"
+    citacao: "Principalmente saber o que fazer"
   - campo: "trindade.decisao"
     tipo: humano
-    pergunta_id: "P0.4"
-    transcricao_n: 4
-    citacao: "o que a gente combinou sobre isso?"
-  - campo: "trindade.cadencia"
-    tipo: humano
-    pergunta_id: "P0.5"
-    transcricao_n: 5
-    citacao: "Meu dia de trabalho pra eles é segunda, o dia todo"
+    pergunta_id: "P3"
+    transcricao_n: 3
+    citacao: "o que ficou pendente e o que já foi decidido"
   - campo: "entidades.organizacoes"
     tipo: humano
-    pergunta_id: "P0.6"
-    transcricao_n: 6
+    pergunta_id: "P4"
+    transcricao_n: 4
     citacao: "Instituto Aurora, Aurora Centro Integrado e Aurora Livre são as empresas"
   - campo: "entidades.pessoas"
     tipo: humano
-    pergunta_id: "P0.6"
+    pergunta_id: "P4"
+    transcricao_n: 4
+    citacao: "Marina, que e a head, o Bruno e a Clara"
+  - campo: "trindade.cadencia"
+    tipo: humano
+    pergunta_id: "P5"
+    transcricao_n: 5
+    citacao: "Meu dia de trabalho pra eles é segunda, o dia todo"
+  - campo: "diario.secoes"
+    tipo: humano
+    pergunta_id: "P6"
     transcricao_n: 6
-    citacao: "Marina, que é a head, o Bruno e a Clara"
+    citacao: "o que eu fiz, o que foi decidido e o que ficou pendente"
   - campo: "dono.nivel_tecnico"
     tipo: humano
-    pergunta_id: "P0.7"
+    pergunta_id: "P7"
     transcricao_n: 7
     citacao: "É a primeira vez com Obsidian"
-  - campo: "ambiente.vault_path"
-    tipo: humano
-    pergunta_id: "P0.7"
-    transcricao_n: 7
-    citacao: "O caminho C:/Users/alex/vaults/grupo-aurora está certo"
   - campo: "preferencias_declaradas.git_desejado"
     tipo: humano
-    pergunta_id: "P0.7"
+    pergunta_id: "P7"
     transcricao_n: 7
     citacao: "quero sim que fique num repositório com histórico"
   - campo: "preferencias_declaradas.transcricao_vira_texto"
@@ -164,8 +193,3 @@ lastro:
     pergunta_id: "A2"
     transcricao_n: 11
     citacao: "A Marina manda demanda que é praticamente ordem"
-  - campo: "frentes"
-    tipo: humano
-    pergunta_id: "A4"
-    transcricao_n: 13
-    citacao: "Dá pra dividir em dois: automação interna e os lançamentos de produto digital"

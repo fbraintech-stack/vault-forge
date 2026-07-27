@@ -1,6 +1,6 @@
 # ============================================================================
 # schema: memex-kit/contrato
-# schema_versao: "2.0"
+# schema_versao: "3.0"
 # arquivo alvo: _kit/runs/<run_id>/02-contrato.yaml
 # fase: F2
 # ============================================================================
@@ -78,7 +78,8 @@ zonas:
   inbox:
     path: string|null             # [CND] presente só se existir pasta de zona inbox
   diario:
-    path: string|null             # [CND] presente só se existir pasta de zona diario
+    path: string                  # [OBR] SEMPRE presente — a camada de diario e nucleo (R-OBR-08),
+                                  #       existe em todo vault, inclusive no minimo. Default: "07-Diario/"
 
 # ----------------------------------------------------------------------------
 # pastas — a estrutura. Uma entrada por pasta, inclusive containers
@@ -146,7 +147,7 @@ operacoes:
 # cadencia — quando a pessoa volta ao vault (§7.7)
 # ----------------------------------------------------------------------------
 cadencia:
-  daily_notes: boolean            # [OBR] true exige trindade.cadencia.tipo ∈ {diaria, semanal} (C-P08)
+  daily_notes: boolean            # [OBR] SEMPRE true — a camada de diario e nucleo obrigatorio (R-OBR-08). false reprova em C-P08. A cadencia define o RITMO do registro, nunca a existencia do diario
   weekly_notes: boolean           # [OBR]
   resumo_periodico: enum          # [OBR] semanal | mensal | nenhum
   dia_do_resumo: string|null      # [CND] obrigatório se resumo_periodico != nenhum. Nome do dia, minúsculo

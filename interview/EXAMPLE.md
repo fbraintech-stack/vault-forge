@@ -66,28 +66,41 @@ eles, remoto."
 
 ---
 
-### n=2 · P0.2
+### n=2 · P2 — a semana normal
 
-**Agente:** "Me conta a última vez que você perdeu uma informação e isso te custou alguma coisa —
-tempo, dinheiro, credibilidade, retrabalho. O que era a informação e onde ela deveria estar?"
+**Agente:** "Descreve uma semana normal sua nesse projeto: o que você produz, o que chega até você
+de outras pessoas, e o que você precisa acompanhar."
 
-**Rafael:** "Semana passada a Bianca pediu o funil do curso e eu levei uns 40 minutos procurando o
-que a gente tinha decidido em abril. Achei num áudio de WhatsApp no fim."
+**Rafael:** "Meu trabalho lá se divide em duas coisas: automação interna e os lançamentos de
+produto digital. Na automação eu faço mapeamento de processo, aponto onde trava e construo as
+automações. Nos lançamentos eu ajudo com a definição do produto, o plano do lançamento e o desenho
+do funil. O que chega até mim toda semana é a call gravada com a Bianca, e ela manda documento e
+planilha no Drive. E de vez em quando um artigo que eu mesmo garimpo."
 
-> **▸ Raciocínio — ouro.** Nome próprio (Bianca), número (40 minutos), data (abril), verbo no
-> passado. É **resposta de ouro** pelo teste da §2.3. Ela entrega três coisas de uma vez: a dor
-> (`recuperacao`), a fonte que falhou (áudio de WhatsApp) e a decisão que o vault precisa sustentar
-> ("o que a gente combinou").
+> **▸ Raciocínio — a pergunta que carrega a entrevista.** Uma resposta e três coisas fechadas de
+> uma vez: as **frentes** de trabalho (automação × lançamentos), as **fontes** que chegam (call
+> semanal, documento, planilha) e o **que ele produz** (mapeamento, gargalo, funil). Sozinha ela
+> sustenta 11 das 17 pastas de origem humana deste contrato.
 >
-> Escavação — **uma vez, só uma**, conforme a §2.4. O agente pergunta onde a informação estava
-> guardada. Rafael confirma o WhatsApp. Isso não gera linha nova na transcrição: é a mesma pergunta
-> P0.2, com `descida_ao_concreto` mantido em 0 (a descida se aplica a resposta vaga, não a
-> escavação de resposta boa).
+> É por isso que o teto pôde cair de 18 para 12 sem perder estrutura: esta pergunta absorveu três
+> que existiam separadas na v2.1.
 >
-> **Isto vira `dores[0]` com `prioridade: 1`** e, mais adiante, o `criterio_de_sucesso[0]`. Também
-> gatilha **A5** (P0.2 citou perda de decisão).
+> **Regra de frequência, não de menção:** "call gravada" e "documento/planilha" são **semanais** →
+> viram subpasta de fontes. "Artigo, de vez em quando" é esporádico → vai para `Diversos/` e entra
+> em `excluidos[]` com a frase *"artigo aparece de vez em quando; vai para Diversos até virar
+> rotina"*. Será **apresentado**, não cortado em silêncio.
 >
-> O agente **não** criou nenhuma pasta ainda. Descobrir a dor não é decidir a estrutura.
+> É tentador criar `Artigos/` porque a palavra foi dita em voz alta. **A regra é a frequência.**
+>
+> `trindade.fonte` fechada: `frequencia: semanal`, `confianca: alta`. O agente **não criou nenhuma
+> pasta ainda** — descrever o trabalho não é decidir a estrutura.
+
+> [!note] Onde estava a pergunta de dor
+> Nesta posição, até a v2.1, o agente perguntava *"me conta a última vez que você perdeu uma
+> informação e isso te custou alguma coisa"*. A pergunta foi **removida do protocolo**: dor
+> pressupõe histórico, e quem monta o primeiro vault não tem passado no sistema para diagnosticar.
+> O que ela buscava — a decisão que o vault precisa sustentar — agora vem da **P3**, as Quatro
+> Funções, que é projetiva em vez de retrospectiva. Ver §11.1 do `PROTOCOL.pt-BR.md`.
 
 ---
 
@@ -150,9 +163,9 @@ de manhã."
 > **▸ Raciocínio.** Âncora explícita ⇒ `trindade.cadencia` fechada: `tipo: semanal`,
 > `ancora: "segunda-feira"`, `confianca: alta`.
 >
-> Consequências determinísticas (§7.7): daily notes **ligadas** (permitido, porque
-> `cadencia.tipo == semanal` satisfaz C-P08); resumo semanal na **véspera** do dia de trabalho, ou
-> seja, domingo; pasta `07-Diario/` com subpasta `Resumos/`.
+> Consequências determinísticas (§7.7): a pasta `07-Diario/` já entrou como camada obrigatória
+> (`R-OBR-08`) — o que P0.5 define aqui é o **ritmo** (registro ancorado no dia de trabalho) e o
+> **resumo semanal** na véspera desse dia, ou seja, domingo; daí a subpasta `Resumos/` (`R-PASTA-07`).
 >
 > "call de status toda segunda" é reunião recorrente ⇒ gatilha a transversal **T2**.
 >
@@ -380,7 +393,7 @@ arquivo ou entrega que sai daí."
 
 ```yaml
 schema: "memex-kit/entrevista"
-schema_versao: "2.0"
+schema_versao: "3.0"
 run_id: "2026-07-26-a1"
 imutavel_desde: "2026-07-26T14:29:40-03:00"
 
@@ -592,7 +605,7 @@ consultoria-farol/
 > publicado que não confere com o artefato publicado — o defeito que este kit condena em terceiros.
 >
 > **Números conferíveis à mão** contra o bloco abaixo: 22 pastas declaradas · 11 de primeiro nível ·
-> 15 tipos · 4 plugins · 9 operações · 7 excluídos · **43 componentes avaliáveis** (50 componentes
+> 15 tipos · 4 plugins · 9 operações · 7 excluídos · **41 componentes avaliáveis** (50 componentes
 > menos 7 de origem `obrigatorio`: 19 pastas + 14 tipos + 4 plugins + 6 operações) · densidade de
 > `default` = 0.
 
@@ -600,7 +613,7 @@ consultoria-farol/
 
 ```yaml
 schema: "memex-kit/contrato"
-schema_versao: "2.0"
+schema_versao: "3.0"
 run_id: "2026-07-26-a1"
 revisao: 2
 gerado_de: "01-entrevista.yaml"
@@ -775,7 +788,7 @@ pendencias:
 ```
 
 **Contagens finais (`revisao: 2`):** 11 pastas de 1º nível · 15 tipos · 4 plugins · 9 operações ·
-3 seeds · **7 excluídos** · 1 pendência não bloqueante · 43 componentes avaliáveis.
+3 seeds · **7 excluídos** · 1 pendência não bloqueante · 41 componentes avaliáveis.
 
 > **▸ Raciocínio — por que exatamente 4 plugins.** O arquétipo A tolera 8, mas
 > `nivel_tecnico: iniciante` corta para 4 e **prevalece** (C-P06). A ordem de corte da §7.5 mantém
@@ -830,7 +843,7 @@ node _kit/bin/validate-perfil.mjs --run _kit/runs/2026-07-26-a1
   ],
   "assinatura": "<gerado-pelo-validador>",
   "derivados": {
-    "perguntas_descoberta": 16,
+    "perguntas_descoberta": 12,
     "perguntas_ajuste": 1,
     "duracao_min": 38,
     "pastas_primeiro_nivel": 11,
@@ -838,7 +851,7 @@ node _kit/bin/validate-perfil.mjs --run _kit/runs/2026-07-26-a1
     "teto_arquetipo": 12,
     "tipos": 15,
     "plugins": 4,
-    "componentes_avaliaveis": 43,
+    "componentes_avaliaveis": 41,
     "componentes_default": 0,
     "densidade_default": 0.0,
     "trindade_completa": true,
@@ -853,10 +866,10 @@ node _kit/bin/validate-perfil.mjs --run _kit/runs/2026-07-26-a1
     {"id":"C-P05","status":"ok","detalhe":"4 plugins, 4 gatilhos"},
     {"id":"C-P06","status":"ok","detalhe":"nivel_tecnico=iniciante, 4 plugins (limite 4)"},
     {"id":"C-P07","status":"ok","detalhe":"dado_sensivel=false; repositorio=privado; VETO-16 não aplicável"},
-    {"id":"C-P08","status":"ok","detalhe":"daily_notes=true com cadencia.tipo=semanal"},
+    {"id":"C-P08","status":"ok","detalhe":"camada de diario presente e obrigatoria; cadencia.tipo=semanal define so o ritmo"},
     {"id":"C-P09","status":"ok","detalhe":"22 origens humano com citação substring verificada; 23 derivado com deriva_de resolvido"},
     {"id":"C-P10","status":"ok","detalhe":"hash do contrato e da apresentação conferem na rodada 2"},
-    {"id":"C-P11","status":"ok","detalhe":"4 YAML fazem parse; schema_versao 2.0"},
+    {"id":"C-P11","status":"ok","detalhe":"4 YAML fazem parse; schema_versao 3.0"},
     {"id":"C-P12","status":"ok","detalhe":"path absoluto Windows, destino vazio, confirmado na P0.7"},
     {"id":"C-P13","status":"ok","detalhe":"22 pastas com zona; imutavel=06-Fontes-Raw/ canônico"},
     {"id":"C-P14","status":"ok","detalhe":"15 tipos com template, status_valores e frontmatter_obrigatorio; nenhuma macro no manifesto"},
@@ -1030,7 +1043,7 @@ semana você usaria uma pasta de Ideias, pra eu configurar do jeito certo."
 
 ```yaml
 schema: "memex-kit/aprovacao"
-schema_versao: "2.0"
+schema_versao: "3.0"
 run_id: "2026-07-26-a1"
 
 historico:
